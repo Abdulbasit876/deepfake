@@ -25,7 +25,7 @@ export default function ContactPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [company, setCompany] = useState('');
-  const [inquiryType, setInquiryType] = useState('enterprise-api');
+  const [inquiryType, setInquiryType] = useState('general-support');
   const [message, setMessage] = useState('');
   const [attachedFileName, setAttachedFileName] = useState<string | null>(null);
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -57,7 +57,7 @@ export default function ContactPage() {
     setFullName('');
     setEmail('');
     setCompany('');
-    setInquiryType('enterprise-api');
+    setInquiryType('general-support');
     setMessage('');
     setAttachedFileName(null);
     setIsSubmitted(false);
@@ -75,7 +75,7 @@ export default function ContactPage() {
           <div className="text-center max-w-3xl mx-auto mb-14">
             <div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/80 border border-indigo-100 shadow-sm text-xs font-semibold text-indigo-700 backdrop-blur-sm mb-4">
               <Sparkles className="w-3.5 h-3.5 text-indigo-600" />
-              <span>Dedicated Forensic &amp; Enterprise Support</span>
+              <span>Support &amp; Project Inquiries</span>
             </div>
 
             <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
@@ -86,7 +86,7 @@ export default function ContactPage() {
             </h1>
 
             <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-              Have questions regarding enterprise deepfake API deployment, custom model audits, or false-positive reviews? Our security engineering team is ready to help.
+              Have a question about supported file types, Pro plan availability, a surprising detection score, or the project itself? Send us a message and we will get back to you.
             </p>
           </div>
 
@@ -107,7 +107,7 @@ export default function ContactPage() {
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">Email Inquiries</h4>
                     <p className="text-xs text-indigo-600 font-semibold mt-0.5">support@deepscan.com</p>
-                    <p className="text-[11px] text-slate-400">Enterprise: sales@deepscan.com</p>
+                    <p className="text-[11px] text-slate-400">Questions, feedback &amp; Pro plan requests</p>
                   </div>
                 </div>
 
@@ -116,9 +116,9 @@ export default function ContactPage() {
                     <Clock className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900">Forensics SOC Response SLA</h4>
-                    <p className="text-xs text-slate-600 mt-0.5 font-medium">&lt; 2 hours for High-Priority Incidents</p>
-                    <p className="text-[11px] text-slate-400">24/7/365 Continuous Threat Monitoring</p>
+                    <h4 className="text-xs font-bold text-slate-900">Typical Response Time</h4>
+                    <p className="text-xs text-slate-600 mt-0.5 font-medium">Within 1–2 business days</p>
+                    <p className="text-[11px] text-slate-400">Include a clear description so we can help faster</p>
                   </div>
                 </div>
 
@@ -127,22 +127,22 @@ export default function ContactPage() {
                     <MapPin className="w-5 h-5" />
                   </div>
                   <div>
-                    <h4 className="text-xs font-bold text-slate-900">Headquarters</h4>
-                    <p className="text-xs text-slate-600 mt-0.5">San Francisco, California</p>
-                    <p className="text-[11px] text-slate-400">Regional Forensic Labs: London &amp; Singapore</p>
+                    <h4 className="text-xs font-bold text-slate-900">Project Scope</h4>
+                    <p className="text-xs text-slate-600 mt-0.5">University Final Year Project</p>
+                    <p className="text-[11px] text-slate-400">Available online for demos and feedback</p>
                   </div>
                 </div>
               </div>
 
-              {/* Encryption Guarantee Card */}
+              {/* Privacy Note Card */}
               <div className="bg-gradient-to-br from-indigo-900 via-[#1c1854] to-slate-950 rounded-3xl p-6 text-white shadow-xl flex items-center gap-4">
                 <div className="w-12 h-12 rounded-2xl bg-white/10 backdrop-blur-md flex items-center justify-center flex-shrink-0 text-cyan-400 border border-white/10 shadow-inner">
                   <ShieldCheck className="w-7 h-7 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h4 className="text-sm font-bold text-white">Cryptographic Secrecy</h4>
+                  <h4 className="text-sm font-bold text-white">Thoughtful Data Handling</h4>
                   <p className="text-xs text-indigo-200 mt-0.5 leading-relaxed">
-                    All communications and uploaded sample media are processed under zero-knowledge encryption and NDA confidentiality.
+                    Please avoid submitting sensitive personal files. Form details are only used to review your inquiry.
                   </p>
                 </div>
               </div>
@@ -151,13 +151,13 @@ export default function ContactPage() {
               <div className="p-5 rounded-2xl bg-white/70 backdrop-blur-sm border border-slate-200/80 shadow-subtle flex items-center justify-between">
                 <div className="flex items-center gap-3">
                   <HelpCircle className="w-5 h-5 text-indigo-600" />
-                  <span className="text-xs font-semibold text-slate-700">Looking for documentation?</span>
+                  <span className="text-xs font-semibold text-slate-700">Want to review supported features?</span>
                 </div>
                 <Link
-                  href="/#features"
+                  href="/features"
                   className="text-xs font-bold text-indigo-600 hover:text-indigo-700 hover:underline"
                 >
-                  Explore Docs →
+                  View Features →
                 </Link>
               </div>
             </div>
@@ -170,10 +170,10 @@ export default function ContactPage() {
                     <CheckCircle2 className="w-9 h-9 stroke-[2.2]" />
                   </div>
                   <h3 className="text-2xl font-extrabold text-slate-900">
-                    Message Dispatched Successfully
+                    Message Received
                   </h3>
                   <p className="text-sm text-slate-500 max-w-md mx-auto leading-relaxed">
-                    Thank you, <strong className="text-slate-800">{fullName}</strong>. Your inquiry has been routed to our forensic engineering desk. A specialist will reply to <span className="text-indigo-600 font-semibold">{email}</span> within 2 hours.
+                    Thank you, <strong className="text-slate-800">{fullName}</strong>. Your message has been submitted in this interface. A follow-up reply would be sent to <span className="text-indigo-600 font-semibold">{email}</span> once live email delivery is connected.
                   </p>
 
                   <div className="pt-6">
@@ -190,10 +190,10 @@ export default function ContactPage() {
                 <div>
                   <div className="mb-6">
                     <h2 className="text-xl sm:text-2xl font-extrabold text-slate-900">
-                      Send us a Message
+                      Send Us a Message
                     </h2>
                     <p className="text-xs sm:text-sm text-slate-500 mt-1">
-                      Fill out the form below and our team will get back to you promptly.
+                      Share your question, feedback, or Pro plan inquiry using the form below.
                     </p>
                   </div>
 
@@ -225,7 +225,7 @@ export default function ContactPage() {
 
                       <div>
                         <label className="block text-xs font-bold text-slate-700 mb-1.5">
-                          Business or Personal Email <span className="text-rose-500">*</span>
+                          Email Address <span className="text-rose-500">*</span>
                         </label>
                         <div className="relative">
                           <Mail className="w-4 h-4 absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -234,7 +234,7 @@ export default function ContactPage() {
                             value={email}
                             onChange={(e) => setEmail(e.target.value)}
                             required
-                            placeholder="user@deepscan.com"
+                            placeholder="you@example.com"
                             className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800"
                           />
                         </div>
@@ -253,7 +253,7 @@ export default function ContactPage() {
                             type="text"
                             value={company}
                             onChange={(e) => setCompany(e.target.value)}
-                            placeholder="Acme CyberSec Ltd."
+                            placeholder="Your university or organization"
                             className="w-full pl-10 pr-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800"
                           />
                         </div>
@@ -268,11 +268,11 @@ export default function ContactPage() {
                           onChange={(e) => setInquiryType(e.target.value)}
                           className="w-full px-4 py-2.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800 cursor-pointer"
                         >
-                          <option value="enterprise-api">Enterprise API &amp; SDK Access</option>
-                          <option value="forensic-audit">Deepfake Incident Forensic Audit</option>
-                          <option value="false-positive">False Positive Result Appeal</option>
-                          <option value="custom-models">Custom Training / Dataset Ingestion</option>
                           <option value="general-support">General Platform Support</option>
+                          <option value="pro-plan">Pro Plan Inquiry</option>
+                          <option value="false-positive">Detection Feedback / False Positive</option>
+                          <option value="research">Research &amp; FYP Collaboration</option>
+                          <option value="technical-issue">Technical Issue or Bug Report</option>
                         </select>
                       </div>
                     </div>
@@ -288,7 +288,7 @@ export default function ContactPage() {
                           value={message}
                           onChange={(e) => setMessage(e.target.value)}
                           required
-                          placeholder="Describe your inquiry, suspicious media context, or integration requirements..."
+                          placeholder="Write your question, feedback, or Pro plan inquiry here..."
                           className="w-full p-3.5 text-xs sm:text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800 resize-none"
                         />
                       </div>
@@ -343,7 +343,7 @@ export default function ContactPage() {
                     </div>
 
                     <p className="text-center text-[11px] text-slate-400 pt-1">
-                      We respect your privacy. Under SOC2 Type II, your email is never shared.
+                      Note: Form submission currently runs client-side with no live email backend connected.
                     </p>
                   </form>
                 </div>

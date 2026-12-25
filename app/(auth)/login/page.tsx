@@ -14,17 +14,18 @@ import {
   Laptop
 } from 'lucide-react';
 import { Logo } from '@/components/ui/Logo';
+import { authService, getFirstErrorMessage } from '@/lib/auth/auth-service';
 
 export default function LoginPage() {
   const router = useRouter();
-  const [email, setEmail] = useState('user@deepscan.com');
-  const [password, setPassword] = useState('password123');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [rememberMe, setRememberMe] = useState(true);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!email || !password) {
       setError('Please enter both email and password.');
@@ -33,11 +34,14 @@ export default function LoginPage() {
     setIsLoading(true);
     setError('');
 
-    // Simulate login and redirect to dashboard
-    setTimeout(() => {
+    try {
+      const user = await authService.login({ email, password, remember_me: rememberMe });
+      router.push(user.role === 'ADMIN' ? '/admin/dashboard' : '/dashboard');
+    } catch (err) {
+      setError(getFirstErrorMessage(err, 'Invalid email or password.'));
+    } finally {
       setIsLoading(false);
-      router.push('/dashboard');
-    }, 600);
+    }
   };
 
   return (

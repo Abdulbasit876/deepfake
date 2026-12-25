@@ -18,6 +18,7 @@ import {
   ShieldAlert
 } from 'lucide-react';
 import { Logo } from '../ui/Logo';
+import { authService } from '@/lib/auth/auth-service';
 
 interface SidebarProps {
   mobileOpen?: boolean;
@@ -67,8 +68,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
     },
   ];
 
-  const handleLogout = () => {
-    // Navigate smoothly to login
+  const handleLogout = async () => {
+    await authService.logout();
     router.push('/login');
   };
 

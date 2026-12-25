@@ -12,9 +12,9 @@ export const Navbar: React.FC = () => {
 
   const navLinks = [
     { label: 'Home', href: '/' },
-    { label: 'Features', href: '/#features' },
-    { label: 'About', href: '/#about' },
-    { label: 'Pricing', href: '/#pricing' },
+    { label: 'Features', href: '/features' },
+    { label: 'About', href: '/about' },
+    { label: 'Pricing', href: '/pricing' },
     { label: 'Contact', href: '/contact' },
   ];
 
@@ -79,16 +79,23 @@ export const Navbar: React.FC = () => {
       {/* Mobile Drawer */}
       {mobileMenuOpen && (
         <div className="md:hidden bg-white/95 backdrop-blur-xl border-b border-indigo-100 shadow-xl px-4 pt-3 pb-6 space-y-3 animate-in fade-in slide-in-from-top-2 duration-200">
-          {navLinks.map((item) => (
-            <Link
-              key={item.label}
-              href={item.href}
-              onClick={() => setMobileMenuOpen(false)}
-              className="block px-3 py-2.5 rounded-lg text-base font-semibold text-slate-700 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-            >
-              {item.label}
-            </Link>
-          ))}
+          {navLinks.map((item) => {
+            const isActive = pathname === item.href;
+            return (
+              <Link
+                key={item.label}
+                href={item.href}
+                onClick={() => setMobileMenuOpen(false)}
+                className={`block px-3 py-2.5 rounded-lg text-base font-semibold transition-colors ${
+                  isActive
+                    ? 'text-indigo-600 bg-indigo-50/70'
+                    : 'text-slate-700 hover:text-indigo-600 hover:bg-indigo-50'
+                }`}
+              >
+                {item.label}
+              </Link>
+            );
+          })}
           <div className="pt-4 border-t border-slate-100 flex flex-col gap-2.5">
             <Link
               href="/login"

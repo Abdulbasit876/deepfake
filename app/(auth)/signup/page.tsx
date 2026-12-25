@@ -13,35 +13,53 @@ import {
   ShieldCheck,
   CheckCircle2
 } from 'lucide-react';
+import { ApiError } from '@/lib/api/client';
+import { authService, getFirstErrorMessage } from '@/lib/auth/auth-service';
 
 export default function SignupPage() {
   const router = useRouter();
-  const [name, setName] = useState('Abdul Basit');
-  const [email, setEmail] = useState('user@deepscan.com');
-  const [password, setPassword] = useState('password123');
-  const [confirmPassword, setConfirmPassword] = useState('password123');
+  const [name, setName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
-  const [agreeTerms, setAgreeTerms] = useState(true);
+  const [agreeTerms, setAgreeTerms] = useState(false);
   const [isLoading, setIsLoading] = useState(false);
   const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
 
-  const handleSubmit = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (password !== confirmPassword) {
-      setError('Passwords do not match');
-      return;
-    }
+    setFieldErrors({});
+    setError('');
+
     if (!agreeTerms) {
       setError('Please agree to the Terms of Service');
       return;
     }
-    setIsLoading(true);
-    setError('');
+    if (password !== confirmPassword) {
+      setError('Passwords do not match');
+      return;
+    }
 
-    setTimeout(() => {
-      setIsLoading(false);
+    setIsLoading(true);
+    try {
+      await authService.register({
+        full_name: name,
+        email,
+        password,
+        confirm_password: confirmPassword,
+        terms_accepted: agreeTerms,
+      });
       router.push('/dashboard');
-    }, 600);
+    } catch (err) {
+      if (err instanceof ApiError && Object.keys(err.errors).length > 0) {
+        setFieldErrors(err.errors);
+      }
+      setError(getFirstErrorMessage(err, 'Unable to create account.'));
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   return (
@@ -136,6 +154,9 @@ export default function SignupPage() {
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800"
                   />
                 </div>
+                {fieldErrors.full_name && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.full_name[0]}</p>
+                )}
               </div>
 
               <div>
@@ -153,6 +174,9 @@ export default function SignupPage() {
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800"
                   />
                 </div>
+                {fieldErrors.email && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.email[0]}</p>
+                )}
               </div>
 
               <div>
@@ -177,6 +201,9 @@ export default function SignupPage() {
                     {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                   </button>
                 </div>
+                {fieldErrors.password && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.password[0]}</p>
+                )}
               </div>
 
               <div>
@@ -194,6 +221,9 @@ export default function SignupPage() {
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800"
                   />
                 </div>
+                {fieldErrors.confirm_password && (
+                  <p className="mt-1 text-[11px] font-medium text-rose-600">{fieldErrors.confirm_password[0]}</p>
+                )}
               </div>
 
               <div className="flex items-center pt-1">
@@ -208,6 +238,9 @@ export default function SignupPage() {
                   I agree to the <span className="text-indigo-600 hover:underline">Terms of Service</span> and <span className="text-indigo-600 hover:underline">Privacy Policy</span>
                 </label>
               </div>
+              {fieldErrors.terms_accepted && (
+                <p className="text-[11px] font-medium text-rose-600">{fieldErrors.terms_accepted[0]}</p>
+              )}
 
               <button
                 type="submit"

@@ -16,7 +16,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className="scroll-smooth">
-      <body className="antialiased min-h-screen flex flex-col bg-[#f4f5fd] text-slate-800">
+      <body
+        suppressHydrationWarning
+        className="antialiased min-h-screen flex flex-col bg-[#f4f5fd] text-slate-800"
+      >
         {children}
       </body>
     </html>

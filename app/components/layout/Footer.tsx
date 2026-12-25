@@ -12,12 +12,12 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-2 space-y-4">
             <Logo size="md" />
             <p className="text-slate-500 text-sm max-w-sm leading-relaxed">
-              Detect AI. Verify Reality. DeepScan provides enterprise-grade AI deepfake & synthetic media detection to safeguard digital authenticity across all modern file formats.
+              DeepScan helps you inspect images, videos, audio clips, and documents for signs of AI generation or manipulation, with clear confidence-based reports.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">
                 <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                System Operational: 99.9% Uptime
+                Multi-Format Detection Workspace
               </span>
             </div>
           </div>
@@ -42,25 +42,25 @@ export const Footer: React.FC = () => {
               <li><Link href="/history" className="hover:text-indigo-600 transition-colors">Scan History</Link></li>
               <li><Link href="/reports" className="hover:text-indigo-600 transition-colors">Generated Reports</Link></li>
               <li><Link href="/settings" className="hover:text-indigo-600 transition-colors">Security Settings</Link></li>
-              <li><Link href="/#pricing" className="hover:text-indigo-600 transition-colors">API Pricing</Link></li>
+              <li><Link href="/pricing" className="hover:text-indigo-600 transition-colors">Pricing</Link></li>
             </ul>
           </div>
 
           {/* Links 3 */}
           <div>
-            <h4 className="text-xs font-bold text-slate-900 tracking-wider uppercase mb-4">Security & Legal</h4>
+            <h4 className="text-xs font-bold text-slate-900 tracking-wider uppercase mb-4">Company &amp; Help</h4>
             <ul className="space-y-2.5 text-sm text-slate-600">
-              <li><span className="cursor-pointer hover:text-indigo-600 transition-colors">Privacy Policy</span></li>
-              <li><span className="cursor-pointer hover:text-indigo-600 transition-colors">Terms of Service</span></li>
-              <li><span className="cursor-pointer hover:text-indigo-600 transition-colors">Data Retention Policy</span></li>
-              <li><span className="cursor-pointer hover:text-indigo-600 transition-colors">GDPR & SOC2 Compliance</span></li>
+              <li><Link href="/features" className="hover:text-indigo-600 transition-colors">Features</Link></li>
+              <li><Link href="/about" className="hover:text-indigo-600 transition-colors">About Us</Link></li>
+              <li><Link href="/about#privacy" className="hover:text-indigo-600 transition-colors">Privacy &amp; Responsible Use</Link></li>
+              <li><Link href="/contact" className="hover:text-indigo-600 transition-colors">Contact</Link></li>
             </ul>
           </div>
         </div>
 
         {/* Bottom */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {new Date().getFullYear()} DeepScan Technologies Inc. All rights reserved.</p>
+          <p>© {new Date().getFullYear()} DeepScan. Final Year Project — AI Deepfake Detection System.</p>
           <p className="flex items-center gap-1">
             Built for digital safety & content verification
           </p>

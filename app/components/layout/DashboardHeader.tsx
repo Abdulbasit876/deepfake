@@ -1,9 +1,10 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Bell, Menu, User, Settings, LogOut, CheckCircle2, Shield } from 'lucide-react';
+import { authService, getCachedUser, type AuthUser } from '@/lib/auth/auth-service';
 
 interface DashboardHeaderProps {
   onMobileMenuToggle: () => void;
@@ -14,6 +15,27 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
   const [searchQuery, setSearchQuery] = useState('');
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
+  const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+
+  useEffect(() => {
+    const cached = getCachedUser();
+    if (cached) {
+      setCurrentUser(cached);
+    } else {
+      authService.getMe().then((u) => {
+        if (u) setCurrentUser(u);
+      });
+    }
+  }, []);
+
+  const displayName = currentUser?.full_name || 'User';
+  const displayEmail = currentUser?.email || '';
+  const displayInitials = displayName
+    .trim()
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase() || '')
+    .join('') || 'U';
 
   const notifications = [
     {
@@ -124,10 +146,10 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
             className="flex items-center gap-2.5 pl-1.5 pr-3 py-1 bg-white hover:bg-indigo-50/50 border border-slate-200/80 rounded-full shadow-subtle transition-all"
           >
             <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#3b82f6] to-[#4f46e5] text-white font-bold text-xs flex items-center justify-center shadow-sm">
-              AB
+              {displayInitials}
             </div>
             <span className="text-sm font-bold text-slate-700 hidden sm:inline-block">
-              Abdul Basit
+              {displayName}
             </span>
           </button>
 
@@ -135,8 +157,8 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
           {showProfileMenu && (
             <div className="absolute right-0 mt-2 w-56 bg-white rounded-2xl shadow-xl border border-indigo-100 p-2 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <div className="px-3 py-2 border-b border-slate-100 mb-1">
-                <p className="text-xs font-bold text-slate-800">Abdul Basit</p>
-                <p className="text-[11px] text-slate-400">user@deepscan.com</p>
+                <p className="text-xs font-bold text-slate-800">{displayName}</p>
+                <p className="text-[11px] text-slate-400">{displayEmail}</p>
               </div>
               <Link
                 href="/settings"
@@ -155,8 +177,9 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
                 Security & Passwords
               </Link>
               <button
-                onClick={() => {
+                onClick={async () => {
                   setShowProfileMenu(false);
+                  await authService.logout();
                   router.push('/login');
                 }}
                 className="w-full flex items-center gap-2.5 px-3 py-2 text-xs font-semibold text-rose-600 hover:bg-rose-50 rounded-xl transition-colors mt-1"
