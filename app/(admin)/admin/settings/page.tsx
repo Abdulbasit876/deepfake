@@ -1,312 +1,187 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import { Save, RotateCcw, User, Building2, Bell, Sliders } from 'lucide-react';
-import { settingsService } from '@/lib/admin/services';
-import { AdminSettings } from '@/lib/admin/types';
-import { useAdminState } from '@/lib/admin/useAdminState';
-import { DemoBanner } from '@/components/admin/shared/DemoBanner';
-import { ConfirmModal } from '@/components/admin/shared/ConfirmModal';
-import { Toast } from '@/components/admin/shared/Toast';
+import React, { useState } from 'react';
+import { useRouter } from 'next/navigation';
+import { Lock, Eye, EyeOff, Save, CheckCircle2, AlertCircle } from 'lucide-react';
+import { ApiError } from '@/lib/api/client';
+import { authService, getFirstErrorMessage } from '@/lib/auth/auth-service';
 
 export default function AdminSettingsPage() {
-  const { state, hydrated } = useAdminState();
-  const [form, setForm] = useState<AdminSettings>(state.settings);
-  const [resetOpen, setResetOpen] = useState(false);
-  const [toast, setToast] = useState<string | null>(null);
+  const router = useRouter();
+  const [currentPassword, setCurrentPassword] = useState('');
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmNewPassword, setConfirmNewPassword] = useState('');
+  const [showPasswords, setShowPasswords] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
+  const [error, setError] = useState('');
+  const [fieldErrors, setFieldErrors] = useState<Record<string, string[]>>({});
+  const [success, setSuccess] = useState('');
 
-  useEffect(() => {
-    if (hydrated) {
-      setForm(state.settings);
-    }
-  }, [hydrated, state.settings]);
-
-  const handleSave = (e: React.FormEvent) => {
+  const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    if (!form.profile.name.trim() || !form.profile.email.trim()) {
-      setToast('Admin name and email are required.');
+    setError('');
+    setSuccess('');
+    setFieldErrors({});
+
+    if (!currentPassword || !newPassword || !confirmNewPassword) {
+      setError('Please fill in all password fields.');
       return;
     }
-    settingsService.update(form);
-    setToast('Admin settings saved to local demo store.');
-  };
+    if (newPassword !== confirmNewPassword) {
+      setFieldErrors({ confirm_new_password: ['New passwords do not match.'] });
+      setError('New passwords do not match.');
+      return;
+    }
 
-  const handleResetDemo = () => {
-    const fresh = settingsService.resetAllDemoData();
-    setForm(fresh.settings);
-    setToast('All demo data restored to initial defaults.');
+    setIsSubmitting(true);
+    try {
+      await authService.changePassword({
+        current_password: currentPassword,
+        new_password: newPassword,
+        confirm_new_password: confirmNewPassword,
+      });
+      setSuccess('Password changed successfully. Redirecting to login…');
+      setCurrentPassword('');
+      setNewPassword('');
+      setConfirmNewPassword('');
+      setTimeout(() => {
+        router.replace('/admin/login');
+      }, 1500);
+    } catch (err) {
+      if (err instanceof ApiError && Object.keys(err.errors).length > 0) {
+        setFieldErrors(err.errors);
+      }
+      setError(getFirstErrorMessage(err, 'Unable to change password.'));
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   return (
     <div className="space-y-6">
       <div>
         <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-          Admin Settings
+          Settings
         </h2>
         <p className="text-xs sm:text-sm text-slate-500 mt-1">
-          Manage your demo admin profile, platform metadata, and interface preferences.
+          Change your administrator account password.
         </p>
       </div>
 
-      <DemoBanner visible={hydrated && state.settings.interface.showDemoBanner} />
-
-      <form onSubmit={handleSave} className="space-y-6 max-w-4xl">
-        {/* Profile */}
-        <section className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-subtle space-y-5">
-          <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
-              <User className="w-5 h-5" />
+      <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-subtle max-w-xl">
+        <div className="flex items-center justify-between gap-3 pb-5 mb-5 border-b border-slate-100">
+          <div className="flex items-center gap-3">
+            <div className="w-10 h-10 rounded-xl bg-indigo-50 text-indigo-600 flex items-center justify-center">
+              <Lock className="w-5 h-5" />
             </div>
             <div>
-              <h3 className="text-base font-bold text-slate-900">Admin Profile</h3>
-              <p className="text-xs text-slate-400">Displayed in the top header dropdown</p>
+              <h3 className="text-base font-bold text-slate-900">Change Password</h3>
+              <p className="text-xs text-slate-400">
+                You will be asked to sign in again after updating.
+              </p>
             </div>
           </div>
 
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Admin Name</label>
-              <input
-                type="text"
-                value={form.profile.name}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    profile: { ...prev.profile, name: e.target.value },
-                  }))
-                }
-                className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Admin Email</label>
-              <input
-                type="email"
-                value={form.profile.email}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    profile: { ...prev.profile, email: e.target.value },
-                  }))
-                }
-                className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Platform Info */}
-        <section className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-subtle space-y-5">
-          <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Building2 className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Platform Information</h3>
-              <p className="text-xs text-slate-400">Basic metadata prepared for backend integration</p>
-            </div>
-          </div>
-
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Platform Name</label>
-              <input
-                type="text"
-                value={form.platform.name}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    platform: { ...prev.platform, name: e.target.value },
-                  }))
-                }
-                className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Support Email</label>
-              <input
-                type="email"
-                value={form.platform.supportEmail}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    platform: { ...prev.platform, supportEmail: e.target.value },
-                  }))
-                }
-                className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Default Currency</label>
-              <select
-                value={form.platform.defaultCurrency}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    platform: { ...prev.platform, defaultCurrency: e.target.value },
-                  }))
-                }
-                className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-              >
-                <option value="USD">USD ($)</option>
-                <option value="EUR">EUR (€)</option>
-                <option value="GBP">GBP (£)</option>
-                <option value="PKR">PKR (Rs)</option>
-              </select>
-            </div>
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Environment</label>
-              <input
-                type="text"
-                readOnly
-                value={form.platform.environmentLabel}
-                className="w-full px-4 py-2.5 text-sm bg-slate-100 border border-slate-200 rounded-xl text-slate-500 cursor-not-allowed"
-              />
-            </div>
-          </div>
-        </section>
-
-        {/* Notifications */}
-        <section className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-subtle space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-purple-50 text-purple-600 flex items-center justify-center">
-              <Bell className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Notification Preferences</h3>
-              <p className="text-xs text-slate-400">Stored locally until live alert webhooks exist</p>
-            </div>
-          </div>
-
-          {[
-            { key: 'newUserSignup' as const, label: 'New User Registrations', desc: 'Alert when a new user creates an account' },
-            { key: 'paymentFailureAlert' as const, label: 'Failed Payment Alerts', desc: 'Flag failed or pending billing records' },
-            { key: 'quotaThresholdWarning' as const, label: 'Quota Threshold Warnings', desc: 'Notify when users exceed 70% monthly usage' },
-            { key: 'weeklySummaryReport' as const, label: 'Weekly Summary Digest', desc: 'Compile weekly usage and subscription totals' },
-          ].map((item) => (
-            <label
-              key={item.key}
-              className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 cursor-pointer"
-            >
-              <div>
-                <div className="text-xs font-bold text-slate-800">{item.label}</div>
-                <div className="text-[11px] text-slate-500">{item.desc}</div>
-              </div>
-              <input
-                type="checkbox"
-                checked={form.notifications[item.key]}
-                onChange={(e) =>
-                  setForm((prev) => ({
-                    ...prev,
-                    notifications: { ...prev.notifications, [item.key]: e.target.checked },
-                  }))
-                }
-                className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
-              />
-            </label>
-          ))}
-        </section>
-
-        {/* Interface Preferences */}
-        <section className="bg-white rounded-3xl p-6 sm:p-7 border border-slate-200/80 shadow-subtle space-y-4">
-          <div className="flex items-center gap-3 pb-3 border-b border-slate-100">
-            <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <Sliders className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="text-base font-bold text-slate-900">Interface Preferences</h3>
-              <p className="text-xs text-slate-400">Customize how admin tables and notices render</p>
-            </div>
-          </div>
-
-          <label className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 cursor-pointer">
-            <div>
-              <div className="text-xs font-bold text-slate-800">Show Demo Data Banner</div>
-              <div className="text-[11px] text-slate-500">Display the notice reminding reviewers data is mock</div>
-            </div>
-            <input
-              type="checkbox"
-              checked={form.interface.showDemoBanner}
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  interface: { ...prev.interface, showDemoBanner: e.target.checked },
-                }))
-              }
-              className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
-            />
-          </label>
-
-          <label className="flex items-center justify-between gap-4 p-3.5 rounded-2xl bg-slate-50 border border-slate-200/70 cursor-pointer">
-            <div>
-              <div className="text-xs font-bold text-slate-800">Compact Table Rows</div>
-              <div className="text-[11px] text-slate-500">Tighter row spacing for denser data views</div>
-            </div>
-            <input
-              type="checkbox"
-              checked={form.interface.compactTables}
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  interface: { ...prev.interface, compactTables: e.target.checked },
-                }))
-              }
-              className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
-            />
-          </label>
-
-          <div className="max-w-xs">
-            <label className="block text-xs font-bold text-slate-700 mb-1.5">
-              Default Users Table Page Size
-            </label>
-            <select
-              value={form.interface.defaultPageSize}
-              onChange={(e) =>
-                setForm((prev) => ({
-                  ...prev,
-                  interface: { ...prev.interface, defaultPageSize: Number(e.target.value) },
-                }))
-              }
-              className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl"
-            >
-              <option value={5}>5 rows per page</option>
-              <option value={8}>8 rows per page</option>
-              <option value={12}>12 rows per page</option>
-            </select>
-          </div>
-        </section>
-
-        {/* Actions */}
-        <div className="flex flex-wrap items-center justify-between gap-3 pt-2">
           <button
             type="button"
-            onClick={() => setResetOpen(true)}
-            className="inline-flex items-center gap-2 px-5 py-2.5 rounded-full text-xs sm:text-sm font-semibold text-rose-600 bg-rose-50 hover:bg-rose-100 border border-rose-200 transition-colors"
+            onClick={() => setShowPasswords((v) => !v)}
+            className="p-2 rounded-xl text-slate-400 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+            aria-label={showPasswords ? 'Hide passwords' : 'Show passwords'}
+            title={showPasswords ? 'Hide passwords' : 'Show passwords'}
           >
-            <RotateCcw className="w-4 h-4" /> Reset All Demo Data
-          </button>
-
-          <button
-            type="submit"
-            className="inline-flex items-center gap-2 px-7 py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] shadow-md shadow-indigo-500/25 hover:opacity-95 transition-all"
-          >
-            <Save className="w-4 h-4" /> Save Settings (Demo)
+            {showPasswords ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
           </button>
         </div>
-      </form>
 
-      <ConfirmModal
-        open={resetOpen}
-        onClose={() => setResetOpen(false)}
-        onConfirm={handleResetDemo}
-        variant="danger"
-        title="Reset All Admin Demo Data?"
-        description="This clears your local edits to users, plans, subscriptions, and settings, restoring the original mock dataset."
-        confirmLabel="Reset Demo Data"
-      />
+        {error && (
+          <div className="mb-4 p-3.5 rounded-2xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-semibold flex items-center gap-2">
+            <AlertCircle className="w-4 h-4 flex-shrink-0" />
+            <span>{error}</span>
+          </div>
+        )}
 
-      <Toast message={toast} onClose={() => setToast(null)} />
+        {success && (
+          <div className="mb-4 p-3.5 rounded-2xl bg-emerald-50 border border-emerald-200 text-emerald-700 text-xs font-semibold flex items-center gap-2">
+            <CheckCircle2 className="w-4 h-4 flex-shrink-0" />
+            <span>{success}</span>
+          </div>
+        )}
+
+        <form onSubmit={handleSubmit} className="space-y-4">
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Current Password
+            </label>
+            <input
+              type={showPasswords ? 'text' : 'password'}
+              value={currentPassword}
+              onChange={(e) => setCurrentPassword(e.target.value)}
+              placeholder="Enter current password"
+              autoComplete="current-password"
+              className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            />
+            {fieldErrors.current_password && (
+              <p className="mt-1 text-[11px] font-medium text-rose-600">
+                {fieldErrors.current_password[0]}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              New Password
+            </label>
+            <input
+              type={showPasswords ? 'text' : 'password'}
+              value={newPassword}
+              onChange={(e) => setNewPassword(e.target.value)}
+              placeholder="Enter new password"
+              autoComplete="new-password"
+              className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            />
+            {fieldErrors.new_password && (
+              <p className="mt-1 text-[11px] font-medium text-rose-600">
+                {fieldErrors.new_password[0]}
+              </p>
+            )}
+          </div>
+
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">
+              Confirm New Password
+            </label>
+            <input
+              type={showPasswords ? 'text' : 'password'}
+              value={confirmNewPassword}
+              onChange={(e) => setConfirmNewPassword(e.target.value)}
+              placeholder="Confirm new password"
+              autoComplete="new-password"
+              className="w-full px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            />
+            {fieldErrors.confirm_new_password && (
+              <p className="mt-1 text-[11px] font-medium text-rose-600">
+                {fieldErrors.confirm_new_password[0]}
+              </p>
+            )}
+          </div>
+
+          <div className="pt-2">
+            <button
+              type="submit"
+              disabled={isSubmitting}
+              className="w-full inline-flex items-center justify-center gap-2 py-3 px-6 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] shadow-md shadow-indigo-500/25 hover:opacity-95 disabled:opacity-60 transition-all"
+            >
+              {isSubmitting ? (
+                <span className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
+              ) : (
+                <>
+                  <Save className="w-4 h-4" /> Update Password
+                </>
+              )}
+            </button>
+          </div>
+        </form>
+      </div>
     </div>
   );
 }
-

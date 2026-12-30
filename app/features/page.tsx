@@ -21,9 +21,9 @@ import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 
 export const metadata: Metadata = {
-  title: 'Features — DeepScan AI Detection',
+  title: 'Features — DocuScan AI Detection',
   description:
-    'Explore DeepScan features for image, video, audio, PDF, and Word document AI detection, scan history, and structured reports.',
+    'Explore DocuScan features for image, video, audio, PDF, and Word document AI detection, scan history, and structured reports.',
 };
 
 export default function FeaturesPage() {
@@ -156,7 +156,7 @@ export default function FeaturesPage() {
               </span>
             </h1>
             <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed max-w-2xl mx-auto">
-              DeepScan brings image, video, audio, and document review into one consistent dashboard—with structured confidence breakdowns instead of black-box answers.
+              DocuScan brings image, video, audio, and document review into one consistent dashboard—with structured confidence breakdowns instead of black-box answers.
             </p>
           </div>
         </section>
@@ -250,7 +250,7 @@ export default function FeaturesPage() {
                 How Results Are Labeled
               </h2>
               <p className="text-sm sm:text-base text-slate-600 leading-relaxed">
-                Automated detectors estimate probability—they cannot prove authenticity with absolute certainty. DeepScan uses four status labels alongside score bars to help you weigh each finding carefully.
+                Automated detectors estimate probability—they cannot prove authenticity with absolute certainty. DocuScan uses four status labels alongside score bars to help you weigh each finding carefully.
               </p>
               <div className="pt-2 flex items-start gap-3 p-4 rounded-2xl bg-indigo-50/70 border border-indigo-100">
                 <ShieldCheck className="w-5 h-5 text-indigo-600 flex-shrink-0 mt-0.5" />

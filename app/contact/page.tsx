@@ -81,7 +81,7 @@ export default function ContactPage() {
             <h1 className="text-4xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
               Get in Touch with{' '}
               <span className="text-transparent bg-clip-text bg-gradient-to-r from-[#4f46e5] to-[#7c3aed]">
-                DeepScan
+                DocuScan
               </span>
             </h1>
 
@@ -106,7 +106,7 @@ export default function ContactPage() {
                   </div>
                   <div>
                     <h4 className="text-xs font-bold text-slate-900">Email Inquiries</h4>
-                    <p className="text-xs text-indigo-600 font-semibold mt-0.5">support@deepscan.com</p>
+                    <p className="text-xs text-indigo-600 font-semibold mt-0.5">support@docuscan.com</p>
                     <p className="text-[11px] text-slate-400">Questions, feedback &amp; Pro plan requests</p>
                   </div>
                 </div>

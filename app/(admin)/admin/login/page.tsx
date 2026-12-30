@@ -80,7 +80,7 @@ export default function AdminLoginPage() {
               </div>
               <div>
                 <span className="text-xl font-extrabold tracking-tight block leading-none">
-                  DeepScan
+                  DocuScan
                 </span>
                 <span className="text-[10px] uppercase tracking-widest text-cyan-300 font-bold">
                   Admin Console
@@ -125,7 +125,7 @@ export default function AdminLoginPage() {
                 Welcome Back
               </h1>
               <p className="text-xs sm:text-sm text-slate-500 mt-1.5">
-                Sign in to access the DeepScan Admin Management Panel.
+                Sign in to access the DocuScan Admin Management Panel.
               </p>
             </div>
 
@@ -146,7 +146,7 @@ export default function AdminLoginPage() {
                     type="email"
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="admin@deepscan.com"
+                    placeholder="admin@docuscan.com"
                     autoComplete="username"
                     className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 transition-all text-slate-800"
                   />

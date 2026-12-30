@@ -19,13 +19,15 @@ import {
 
 function SettingsContent() {
   const searchParams = useSearchParams();
-  const initialTab = (searchParams.get('tab') as 'profile' | 'security' | 'notifications' | 'preferences') || 'profile';
+  const rawTab = searchParams.get('tab');
+  const initialTab: 'profile' | 'security' | 'notifications' =
+    rawTab === 'security' || rawTab === 'notifications' ? rawTab : 'profile';
 
-  const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'notifications' | 'preferences'>(initialTab);
+  const [activeTab, setActiveTab] = useState<'profile' | 'security' | 'notifications'>(initialTab);
 
   // Profile state
   const [fullName, setFullName] = useState('Abdul Basit');
-  const [email, setEmail] = useState('user@deepscan.com');
+  const [email, setEmail] = useState('user@docuscan.com');
   const [phone, setPhone] = useState('+1 (555) 234-5678');
   const [role, setRole] = useState('Senior Security Analyst');
 
@@ -40,8 +42,6 @@ function SettingsContent() {
   const [notifyOnAiDetected, setNotifyOnAiDetected] = useState(true);
   const [weeklyDigest, setWeeklyDigest] = useState(false);
 
-  // Appearance state
-  const [theme, setTheme] = useState('light');
   const [saveSuccess, setSaveSuccess] = useState(false);
 
   const handleSaveProfile = (e: React.FormEvent) => {
@@ -69,7 +69,7 @@ function SettingsContent() {
         </div>
       )}
 
-      {/* Tabs Row (Profile, Security, Notifications, Preferences - exact match with reference) */}
+      {/* Tabs Row (Profile, Security, Notifications) */}
       <div className="flex border-b border-slate-200/80 space-x-6 text-xs sm:text-sm font-semibold select-none">
         <button
           onClick={() => setActiveTab('profile')}
@@ -100,16 +100,6 @@ function SettingsContent() {
           }`}
         >
           Notifications
-        </button>
-        <button
-          onClick={() => setActiveTab('preferences')}
-          className={`pb-3 transition-colors relative ${
-            activeTab === 'preferences'
-              ? 'text-indigo-600 font-bold border-b-2 border-indigo-600'
-              : 'text-slate-500 hover:text-slate-800'
-          }`}
-        >
-          Preferences
         </button>
       </div>
 
@@ -296,44 +286,6 @@ function SettingsContent() {
               onChange={(e) => setWeeklyDigest(e.target.checked)}
               className="w-4 h-4 text-indigo-600 rounded cursor-pointer"
             />
-          </div>
-        </div>
-      )}
-
-      {/* Preferences Tab View */}
-      {activeTab === 'preferences' && (
-        <div className="bg-white rounded-3xl p-6 sm:p-8 border border-slate-200/80 shadow-subtle max-w-2xl space-y-4">
-          <h3 className="text-base font-bold text-slate-900 mb-2">Appearance &amp; Regional</h3>
-
-          <div className="space-y-3">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Color Theme</label>
-              <div className="flex gap-3">
-                {['Light (Default)', 'Dark', 'System'].map((t) => (
-                  <button
-                    key={t}
-                    type="button"
-                    onClick={() => setTheme(t.toLowerCase())}
-                    className={`px-4 py-2 rounded-xl text-xs font-semibold border transition-all ${
-                      theme === t.toLowerCase()
-                        ? 'bg-indigo-50 border-indigo-400 text-indigo-700 shadow-sm'
-                        : 'border-slate-200 text-slate-600 hover:bg-slate-50'
-                    }`}
-                  >
-                    {t}
-                  </button>
-                ))}
-              </div>
-            </div>
-
-            <div className="pt-3">
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Data Retention</label>
-              <select className="w-full px-4 py-2.5 text-xs bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-700">
-                <option>Zero-Retention (Immediate In-Memory Purge)</option>
-                <option>Retain Reports for 30 Days</option>
-                <option>Retain Reports for 1 Year (Enterprise)</option>
-              </select>
-            </div>
           </div>
         </div>
       )}

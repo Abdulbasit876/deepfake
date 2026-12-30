@@ -80,7 +80,7 @@ export default function LandingPage() {
       number: '02',
       title: 'AI-Powered Analysis',
       description:
-        'DeepScan inspects the file type and runs structured checks tailored to that format—looking for visual artifacts, frame inconsistencies, voice patterns, or synthetic text cues.',
+        'DocuScan inspects the file type and runs structured checks tailored to that format—looking for visual artifacts, frame inconsistencies, voice patterns, or synthetic text cues.',
       icon: ScanSearch,
       iconBg: 'bg-purple-50 text-purple-600',
     },
@@ -152,7 +152,7 @@ export default function LandingPage() {
                   </span>
                 </h1>
                 <p className="text-lg sm:text-xl text-slate-600 font-normal max-w-xl mx-auto lg:mx-0 leading-relaxed">
-                  DeepScan helps you inspect images, videos, audio clips, and documents for signs of AI generation or manipulation, returning clear score-based reports you can review calmly.
+                  DocuScan helps you inspect images, videos, audio clips, and documents for signs of AI generation or manipulation, returning clear score-based reports you can review calmly.
                 </p>
               </div>
 
@@ -241,7 +241,7 @@ export default function LandingPage() {
                       </div>
                     </div>
 
-                    <div className="text-lg font-bold text-white tracking-wide">DeepScan Core</div>
+                    <div className="text-lg font-bold text-white tracking-wide">DocuScan Core</div>
                     <div className="text-xs text-cyan-200 font-medium">Media Authenticity Workspace</div>
                   </div>
                 </div>
@@ -390,7 +390,7 @@ export default function LandingPage() {
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center max-w-2xl mx-auto mb-12">
             <h2 className="text-3xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">
-              Why Use DeepScan
+              Why Use DocuScan
             </h2>
             <p className="text-base text-slate-500 mt-2">
               Practical design choices focused on clarity, multi-format support, and careful interpretation
@@ -425,7 +425,7 @@ export default function LandingPage() {
             Ready to Check a Suspicious File?
           </h2>
           <p className="mt-4 text-indigo-200 text-base max-w-2xl mx-auto">
-            Upload an image, video, audio clip, PDF, or Word document to see how DeepScan organizes scores and findings in one report.
+            Upload an image, video, audio clip, PDF, or Word document to see how DocuScan organizes scores and findings in one report.
           </p>
           <div className="mt-8 flex flex-wrap justify-center gap-4">
             <Link

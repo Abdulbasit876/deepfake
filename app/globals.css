@@ -63,3 +63,282 @@ body {
   animation: pulseGlow 3s ease-in-out infinite;
 }
 
+/* =====================================================================
+   DocuScan Soft Dark Mode Palette (scoped under html.dark; light mode untouched)
+   ===================================================================== */
+html.dark {
+  --background: #181f38;
+  --foreground: #f1f5f9;
+  color-scheme: dark;
+}
+
+html.dark body {
+  background-color: #181f38;
+  color: #f1f5f9;
+}
+
+/* Scrollbar */
+html.dark ::-webkit-scrollbar-track {
+  background: #1b223d;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3c4875;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #4d5c91;
+}
+
+/* App & page canvases */
+html.dark .bg-\[\#f4f5fd\],
+html.dark .bg-\[\#f4f5fd\]\/90,
+html.dark .bg-\[\#f4f5fd\]\/85 {
+  background-color: rgba(24, 31, 56, 0.92) !important;
+}
+
+html.dark .from-\[\#f8f9ff\] {
+  --tw-gradient-from: #181f38 var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(24 31 56 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.dark .via-\[\#f2f4fc\],
+html.dark .via-\[\#f0f2fe\] {
+  --tw-gradient-stops: var(--tw-gradient-from), #1c2440 var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+html.dark .to-\[\#eef0fc\],
+html.dark .to-\[\#e8ebfa\] {
+  --tw-gradient-to: #212a4a var(--tw-gradient-to-position);
+}
+
+/* Primary elevated surfaces */
+html.dark .bg-white {
+  background-color: #232c4d !important;
+}
+html.dark .bg-white\/95,
+html.dark .bg-white\/90 {
+  background-color: rgba(35, 44, 77, 0.94) !important;
+}
+html.dark .bg-white\/80,
+html.dark .bg-white\/70 {
+  background-color: rgba(35, 44, 77, 0.72) !important;
+}
+
+/* Subtle inner surfaces & inputs */
+html.dark .bg-slate-50,
+html.dark .bg-slate-50\/70,
+html.dark .bg-\[\#f9faff\] {
+  background-color: #2a3459 !important;
+}
+html.dark .bg-slate-100,
+html.dark .bg-slate-100\/80 {
+  background-color: #313d66 !important;
+}
+html.dark .bg-slate-200,
+html.dark .bg-slate-200\/80 {
+  background-color: #3a4775 !important;
+}
+
+/* Hover surface tweaks */
+html.dark .hover\:bg-slate-50:hover,
+html.dark .hover\:bg-slate-50\/70:hover,
+html.dark .hover\:bg-slate-100:hover,
+html.dark .hover\:bg-slate-100\/80:hover,
+html.dark .hover\:bg-white:hover {
+  background-color: #303b63 !important;
+}
+html.dark .hover\:bg-indigo-50:hover,
+html.dark .hover\:bg-indigo-50\/30:hover,
+html.dark .hover\:bg-indigo-50\/40:hover,
+html.dark .hover\:bg-indigo-50\/50:hover,
+html.dark .hover\:bg-indigo-100\/70:hover,
+html.dark .hover\:bg-indigo-100\/80:hover {
+  background-color: rgba(129, 140, 248, 0.2) !important;
+}
+
+/* Soft tinted cards & active pills */
+html.dark .bg-indigo-50,
+html.dark .bg-indigo-50\/60,
+html.dark .bg-indigo-50\/70,
+html.dark .bg-indigo-50\/80,
+html.dark .bg-\[\#ede9fe\] {
+  background-color: rgba(129, 140, 248, 0.2) !important;
+}
+html.dark .bg-indigo-100 {
+  background-color: rgba(129, 140, 248, 0.28) !important;
+}
+html.dark .bg-blue-50 {
+  background-color: rgba(96, 165, 250, 0.18) !important;
+}
+html.dark .bg-purple-50 {
+  background-color: rgba(192, 132, 252, 0.18) !important;
+}
+html.dark .bg-emerald-50,
+html.dark .bg-emerald-50\/70,
+html.dark .bg-emerald-50\/90 {
+  background-color: rgba(52, 211, 153, 0.16) !important;
+}
+html.dark .bg-rose-50,
+html.dark .bg-rose-50\/70,
+html.dark .bg-rose-50\/90 {
+  background-color: rgba(251, 113, 133, 0.16) !important;
+}
+html.dark .bg-amber-50 {
+  background-color: rgba(251, 191, 36, 0.16) !important;
+}
+html.dark .bg-orange-50 {
+  background-color: rgba(251, 146, 60, 0.16) !important;
+}
+
+/* Soft tinted gradient cards (e.g. Sidebar Upgrade card, Dashboard Security card) */
+html.dark .from-indigo-50 {
+  --tw-gradient-from: rgba(129, 140, 248, 0.2) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(129 140 248 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.dark .via-purple-50 {
+  --tw-gradient-stops: var(--tw-gradient-from), rgba(192, 132, 252, 0.16) var(--tw-gradient-via-position), var(--tw-gradient-to);
+}
+html.dark .to-pink-50\/50,
+html.dark .to-blue-50\/60 {
+  --tw-gradient-to: rgba(96, 165, 250, 0.14) var(--tw-gradient-to-position);
+}
+html.dark .from-amber-50 {
+  --tw-gradient-from: rgba(251, 191, 36, 0.18) var(--tw-gradient-from-position);
+  --tw-gradient-to: rgb(251 191 36 / 0) var(--tw-gradient-to-position);
+  --tw-gradient-stops: var(--tw-gradient-from), var(--tw-gradient-to);
+}
+html.dark .to-orange-50 {
+  --tw-gradient-to: rgba(251, 146, 60, 0.14) var(--tw-gradient-to-position);
+}
+
+/* Borders & dividers */
+html.dark .border-slate-100,
+html.dark .border-slate-200,
+html.dark .border-slate-200\/60,
+html.dark .border-slate-200\/70,
+html.dark .border-slate-200\/80,
+html.dark .border-slate-200\/90,
+html.dark .border-indigo-50,
+html.dark .border-indigo-50\/80,
+html.dark .border-indigo-100,
+html.dark .border-indigo-100\/60,
+html.dark .border-indigo-100\/70,
+html.dark .border-indigo-100\/80,
+html.dark .border-indigo-200,
+html.dark .border-indigo-200\/70,
+html.dark .border-indigo-200\/80 {
+  border-color: rgba(148, 163, 218, 0.22) !important;
+}
+html.dark .border-emerald-100,
+html.dark .border-emerald-200,
+html.dark .border-emerald-200\/60 {
+  border-color: rgba(52, 211, 153, 0.3) !important;
+}
+html.dark .border-rose-100,
+html.dark .border-rose-200,
+html.dark .border-rose-200\/60 {
+  border-color: rgba(251, 113, 133, 0.32) !important;
+}
+html.dark .border-amber-200,
+html.dark .border-amber-200\/60,
+html.dark .border-amber-200\/80 {
+  border-color: rgba(251, 191, 36, 0.32) !important;
+}
+html.dark .border-orange-200\/60 {
+  border-color: rgba(251, 146, 60, 0.32) !important;
+}
+html.dark .divide-slate-100 > :not([hidden]) ~ :not([hidden]) {
+  border-color: rgba(148, 163, 218, 0.16) !important;
+}
+
+/* Typography */
+html.dark .text-slate-900 {
+  color: #f8fafc !important;
+}
+html.dark .text-slate-800 {
+  color: #e8eef7 !important;
+}
+html.dark .text-slate-700 {
+  color: #d6e0f0 !important;
+}
+html.dark .text-slate-600 {
+  color: #c0cde3 !important;
+}
+html.dark .text-slate-500 {
+  color: #a3b2cc !important;
+}
+html.dark .text-slate-400 {
+  color: #8b9bb8 !important;
+}
+
+/* Preserve dark text on solid white CTA buttons inside dark hero/CTA banners */
+html.dark .bg-white.text-indigo-950,
+html.dark a.bg-white.text-indigo-950 {
+  background-color: #f8fafc !important;
+  color: #1e1b4b !important;
+}
+
+/* Accent text contrast in dark mode */
+html.dark .text-indigo-600,
+html.dark .text-indigo-700 {
+  color: #b4c0ff !important;
+}
+html.dark .text-indigo-800 {
+  color: #d1d9ff !important;
+}
+html.dark .text-blue-600 {
+  color: #7cc0ff !important;
+}
+html.dark .text-purple-600 {
+  color: #d29eff !important;
+}
+html.dark .text-emerald-600,
+html.dark .text-emerald-700,
+html.dark .text-emerald-800 {
+  color: #5eead4 !important;
+}
+html.dark .text-rose-600,
+html.dark .text-rose-700 {
+  color: #fda4af !important;
+}
+html.dark .text-amber-600,
+html.dark .text-amber-700,
+html.dark .text-amber-800 {
+  color: #fcd34d !important;
+}
+html.dark .text-orange-600 {
+  color: #fdba74 !important;
+}
+html.dark .hover\:text-indigo-600:hover,
+html.dark .hover\:text-indigo-700:hover {
+  color: #d1d9ff !important;
+}
+html.dark .hover\:text-slate-800:hover,
+html.dark .hover\:text-slate-700:hover {
+  color: #f8fafc !important;
+}
+
+/* Form controls */
+html.dark input,
+html.dark textarea,
+html.dark select {
+  color: #f8fafc;
+}
+html.dark input::placeholder,
+html.dark textarea::placeholder {
+  color: #8b9bb8 !important;
+}
+html.dark input:focus,
+html.dark textarea:focus,
+html.dark select:focus {
+  background-color: #2d385f !important;
+}
+
+/* Subtle shadows in dark mode */
+html.dark .shadow-subtle {
+  box-shadow: 0 2px 10px -1px rgba(10, 14, 30, 0.28), 0 0 0 1px rgba(148, 163, 218, 0.1);
+}
+html.dark .shadow-card {
+  box-shadow: 0 12px 30px -6px rgba(10, 14, 30, 0.38), 0 0 0 1px rgba(148, 163, 218, 0.16);
+}
+
+

@@ -1,13 +1,12 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { Suspense, useState } from 'react';
 import Link from 'next/link';
-import { usePathname, useRouter } from 'next/navigation';
+import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import {
   LayoutDashboard,
   PlusCircle,
   Clock,
-  FileText,
   Settings,
   HelpCircle,
   Crown,
@@ -25,13 +24,16 @@ interface SidebarProps {
   onMobileClose?: () => void;
 }
 
-export const Sidebar: React.FC<SidebarProps> = ({
+const SidebarInner: React.FC<SidebarProps> = ({
   mobileOpen = false,
   onMobileClose,
 }) => {
   const pathname = usePathname();
+  const searchParams = useSearchParams();
   const router = useRouter();
   const [collapsed, setCollapsed] = useState(false);
+
+  const fromHistory = pathname.startsWith('/results') && searchParams.get('from') === 'history';
 
   const menuItems = [
     {
@@ -52,11 +54,6 @@ export const Sidebar: React.FC<SidebarProps> = ({
       href: '/history',
     },
     {
-      name: 'Reports',
-      icon: FileText,
-      href: '/reports',
-    },
-    {
       name: 'Settings',
       icon: Settings,
       href: '/settings',
@@ -64,7 +61,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
     {
       name: 'Help & Support',
       icon: HelpCircle,
-      href: '/dashboard#support',
+      href: '/support',
     },
   ];
 
@@ -92,10 +89,15 @@ export const Sidebar: React.FC<SidebarProps> = ({
         {/* Navigation Links */}
         <nav className="space-y-1.5 pt-2">
           {menuItems.map((item) => {
-            const isMatch = item.activeExact
-              ? pathname === item.href
-              : pathname === item.href ||
-                item.matchSubpaths?.some((sub) => pathname.startsWith(sub));
+            const isMatch =
+              item.href === '/history' && fromHistory
+                ? true
+                : item.href === '/analysis' && fromHistory
+                ? false
+                : item.activeExact
+                ? pathname === item.href
+                : pathname === item.href ||
+                  item.matchSubpaths?.some((sub) => pathname.startsWith(sub));
 
             return (
               <Link
@@ -193,4 +195,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
     </>
   );
 };
+
+export const Sidebar: React.FC<SidebarProps> = (props) => (
+  <Suspense fallback={null}>
+    <SidebarInner {...props} />
+  </Suspense>
+);
 

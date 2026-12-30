@@ -27,9 +27,6 @@ export const ADMIN_NAV_ITEMS = [
   { label: 'Overview', href: '/admin/dashboard', key: 'dashboard' },
   { label: 'Users', href: '/admin/users', key: 'users' },
   { label: 'Plans & Pricing', href: '/admin/plans', key: 'plans' },
-  { label: 'Subscriptions', href: '/admin/subscriptions', key: 'subscriptions' },
-  { label: 'Payments', href: '/admin/payments', key: 'payments' },
-  { label: 'Usage & Limits', href: '/admin/usage', key: 'usage' },
   { label: 'Settings', href: '/admin/settings', key: 'settings' },
 ] as const;
 

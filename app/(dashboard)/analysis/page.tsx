@@ -89,16 +89,6 @@ function AnalysisContent() {
     }
   };
 
-  const loadExample = (type: 'image' | 'video' | 'pdf' | 'docx') => {
-    const examples = {
-      image: { name: 'sample_deepfake_face.jpg', size: '3.4 MB', type: 'image' as const },
-      video: { name: 'interview_clip_synthesized.mp4', size: '24.2 MB', type: 'video' as const },
-      pdf: { name: 'academic_paper_v3.pdf', size: '4.8 MB', type: 'pdf' as const },
-      docx: { name: 'corporate_announcement.docx', size: '1.2 MB', type: 'docx' as const },
-    };
-    setSelectedFile(examples[type]);
-  };
-
   const startAnalysis = () => {
     if (!selectedFile) return;
     setIsUploading(true);
@@ -253,55 +243,11 @@ function AnalysisContent() {
                   className="w-full py-3 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] shadow-md shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:opacity-95 transition-all flex items-center justify-center gap-2"
                 >
                   <Sparkles className="w-4 h-4" />
-                  Start AI DeepScan Analysis
+                  Start AI DocuScan Analysis
                 </button>
               )}
             </div>
           )}
-
-          {/* Example Files Section (from reference) */}
-          <div className="w-full mt-8 pt-6 border-t border-slate-100 text-center">
-            <span className="text-xs font-semibold text-slate-400 uppercase tracking-wider block mb-3">
-              or try with example:
-            </span>
-            <div className="flex flex-wrap items-center justify-center gap-2.5">
-              <button
-                type="button"
-                onClick={() => loadExample('image')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 text-xs font-semibold transition-all shadow-sm"
-              >
-                <ImageIcon className="w-3.5 h-3.5 text-blue-500" />
-                Image
-              </button>
-
-              <button
-                type="button"
-                onClick={() => loadExample('video')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 text-xs font-semibold transition-all shadow-sm"
-              >
-                <VideoIcon className="w-3.5 h-3.5 text-purple-500" />
-                Video
-              </button>
-
-              <button
-                type="button"
-                onClick={() => loadExample('pdf')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 text-xs font-semibold transition-all shadow-sm"
-              >
-                <FileText className="w-3.5 h-3.5 text-rose-500" />
-                PDF
-              </button>
-
-              <button
-                type="button"
-                onClick={() => loadExample('docx')}
-                className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-slate-50 hover:bg-indigo-50 text-slate-700 hover:text-indigo-600 border border-slate-200 text-xs font-semibold transition-all shadow-sm"
-              >
-                <FileCode className="w-3.5 h-3.5 text-cyan-500" />
-                Word
-              </button>
-            </div>
-          </div>
         </div>
 
         {/* Right: 3D Floating Illustration & Features (4 cols) */}

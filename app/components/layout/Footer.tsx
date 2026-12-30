@@ -12,7 +12,7 @@ export const Footer: React.FC = () => {
           <div className="md:col-span-2 space-y-4">
             <Logo size="md" />
             <p className="text-slate-500 text-sm max-w-sm leading-relaxed">
-              DeepScan helps you inspect images, videos, audio clips, and documents for signs of AI generation or manipulation, with clear confidence-based reports.
+              DocuScan helps you inspect images, videos, audio clips, and documents for signs of AI generation or manipulation, with clear confidence-based reports.
             </p>
             <div className="flex items-center gap-3 pt-2">
               <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-emerald-50 text-emerald-600 border border-emerald-200">
@@ -40,7 +40,6 @@ export const Footer: React.FC = () => {
             <ul className="space-y-2.5 text-sm text-slate-600">
               <li><Link href="/dashboard" className="hover:text-indigo-600 transition-colors">Dashboard</Link></li>
               <li><Link href="/history" className="hover:text-indigo-600 transition-colors">Scan History</Link></li>
-              <li><Link href="/reports" className="hover:text-indigo-600 transition-colors">Generated Reports</Link></li>
               <li><Link href="/settings" className="hover:text-indigo-600 transition-colors">Security Settings</Link></li>
               <li><Link href="/pricing" className="hover:text-indigo-600 transition-colors">Pricing</Link></li>
             </ul>
@@ -60,7 +59,7 @@ export const Footer: React.FC = () => {
 
         {/* Bottom */}
         <div className="pt-8 flex flex-col sm:flex-row items-center justify-between text-xs text-slate-400 gap-4">
-          <p>© {new Date().getFullYear()} DeepScan. Final Year Project — AI Deepfake Detection System.</p>
+          <p>© {new Date().getFullYear()} DocuScan. Final Year Project — AI Deepfake Detection System.</p>
           <p className="flex items-center gap-1">
             Built for digital safety & content verification
           </p>

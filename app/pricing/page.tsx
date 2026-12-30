@@ -47,7 +47,7 @@ export default function PricingPage() {
 
   const faqs = [
     {
-      question: 'Is there a free plan to try DeepScan?',
+      question: 'Is there a free plan to try DocuScan?',
       answer:
         'Yes. The Free plan lets you sign up without a credit card and explore the dashboard and analysis workspace across all supported file formats.',
     },
@@ -93,7 +93,7 @@ export default function PricingPage() {
               </span>
             </h1>
             <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed">
-              Start on the Free plan to explore DeepScan across supported media types, or move to Pro when you need higher usage and fuller reporting workflows.
+              Start on the Free plan to explore DocuScan across supported media types, or move to Pro when you need higher usage and fuller reporting workflows.
             </p>
           </div>
         </section>

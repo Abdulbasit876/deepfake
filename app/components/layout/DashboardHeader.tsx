@@ -5,6 +5,43 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Search, Bell, Menu, User, Settings, LogOut, CheckCircle2, Shield } from 'lucide-react';
 import { authService, getCachedUser, type AuthUser } from '@/lib/auth/auth-service';
+import { ThemeToggle } from '../ui/ThemeToggle';
+
+interface HeaderNotification {
+  id: number;
+  title: string;
+  desc: string;
+  time: string;
+  unread: boolean;
+  href: string;
+}
+
+const INITIAL_NOTIFICATIONS: HeaderNotification[] = [
+  {
+    id: 1,
+    title: 'Scan Finished: image_20261110.jpg',
+    desc: 'AI Content Detected (78.5% confidence)',
+    time: '2 mins ago',
+    unread: true,
+    href: '/results/image?file=image_20261110.jpg&from=history',
+  },
+  {
+    id: 2,
+    title: 'Scan History Updated',
+    desc: 'Your recent scan is available to review or download',
+    time: '1 hour ago',
+    unread: true,
+    href: '/history',
+  },
+  {
+    id: 3,
+    title: 'Account Security',
+    desc: 'Manage your password and security settings anytime',
+    time: 'Yesterday',
+    unread: false,
+    href: '/settings?tab=security',
+  },
+];
 
 interface DashboardHeaderProps {
   onMobileMenuToggle: () => void;
@@ -16,6 +53,21 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
   const [showNotifications, setShowNotifications] = useState(false);
   const [showProfileMenu, setShowProfileMenu] = useState(false);
   const [currentUser, setCurrentUser] = useState<AuthUser | null>(null);
+  const [notifications, setNotifications] = useState<HeaderNotification[]>(INITIAL_NOTIFICATIONS);
+
+  const unreadCount = notifications.filter((n) => n.unread).length;
+
+  const markAllAsRead = () => {
+    setNotifications((prev) => prev.map((n) => ({ ...n, unread: false })));
+  };
+
+  const handleNotificationClick = (item: HeaderNotification) => {
+    setNotifications((prev) =>
+      prev.map((n) => (n.id === item.id ? { ...n, unread: false } : n))
+    );
+    setShowNotifications(false);
+    router.push(item.href);
+  };
 
   useEffect(() => {
     const cached = getCachedUser();
@@ -36,30 +88,6 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
     .slice(0, 2)
     .map((p) => p[0]?.toUpperCase() || '')
     .join('') || 'U';
-
-  const notifications = [
-    {
-      id: 1,
-      title: 'Scan Finished: image_20261110.jpg',
-      desc: 'AI Content Detected (78.5% confidence)',
-      time: '2 mins ago',
-      unread: true,
-    },
-    {
-      id: 2,
-      title: 'Weekly Accuracy Report Ready',
-      desc: 'System achieved 98.7% verification benchmark',
-      time: '1 hour ago',
-      unread: false,
-    },
-    {
-      id: 3,
-      title: 'Security Alert',
-      desc: '2-Factor Authentication was enabled',
-      time: 'Yesterday',
-      unread: false,
-    },
-  ];
 
   const handleSearch = (e: React.FormEvent) => {
     e.preventDefault();
@@ -93,11 +121,25 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
         </form>
       </div>
 
-      {/* Right: Notifications & Profile */}
-      <div className="flex items-center gap-3 relative">
+      {/* Right: Theme Toggle, Notifications & Profile */}
+      <div className="flex items-center gap-2.5 sm:gap-3 relative">
+        {(showNotifications || showProfileMenu) && (
+          <div
+            className="fixed inset-0 z-40"
+            onClick={() => {
+              setShowNotifications(false);
+              setShowProfileMenu(false);
+            }}
+          />
+        )}
+
+        {/* Light / Dark Mode Toggle */}
+        <ThemeToggle />
+
         {/* Notification Bell */}
-        <div className="relative">
+        <div className="relative z-50">
           <button
+            type="button"
             onClick={() => {
               setShowNotifications(!showNotifications);
               setShowProfileMenu(false);
@@ -106,30 +148,51 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
             aria-label="Notifications"
           >
             <Bell className="w-4 h-4" />
-            <span className="absolute top-1.5 right-1.5 w-2 h-2 bg-indigo-600 rounded-full ring-2 ring-white" />
+            {unreadCount > 0 && (
+              <span className="absolute -top-0.5 -right-0.5 min-w-[16px] h-4 px-1 bg-indigo-600 text-white text-[10px] font-bold rounded-full ring-2 ring-white flex items-center justify-center">
+                {unreadCount}
+              </span>
+            )}
           </button>
 
           {/* Notifications Dropdown */}
           {showNotifications && (
             <div className="absolute right-0 mt-2 w-80 sm:w-96 bg-white rounded-2xl shadow-xl border border-indigo-100 p-4 z-50 animate-in fade-in slide-in-from-top-2 duration-150">
               <div className="flex items-center justify-between pb-3 border-b border-slate-100">
-                <span className="text-sm font-bold text-slate-800">Notifications</span>
-                <span className="text-xs text-indigo-600 font-semibold cursor-pointer hover:underline">
-                  Mark all as read
+                <span className="text-sm font-bold text-slate-800">
+                  Notifications {unreadCount > 0 ? `(${unreadCount})` : ''}
                 </span>
+                {unreadCount > 0 ? (
+                  <button
+                    type="button"
+                    onClick={markAllAsRead}
+                    className="text-xs text-indigo-600 font-semibold hover:underline"
+                  >
+                    Mark all as read
+                  </button>
+                ) : (
+                  <span className="text-xs text-emerald-600 font-semibold inline-flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5" /> All read
+                  </span>
+                )}
               </div>
               <div className="divide-y divide-slate-100 max-h-72 overflow-y-auto mt-2">
                 {notifications.map((n) => (
-                  <div key={n.id} className="py-2.5 px-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer">
-                    <div className="flex items-center justify-between">
-                      <span className="text-xs font-bold text-slate-800 flex items-center gap-1.5">
-                        {n.unread && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600" />}
+                  <button
+                    key={n.id}
+                    type="button"
+                    onClick={() => handleNotificationClick(n)}
+                    className="w-full text-left py-2.5 px-2 hover:bg-slate-50 rounded-xl transition-colors cursor-pointer block"
+                  >
+                    <div className="flex items-center justify-between gap-2">
+                      <span className={`text-xs flex items-center gap-1.5 ${n.unread ? 'font-bold text-slate-800' : 'font-semibold text-slate-600'}`}>
+                        {n.unread && <span className="w-1.5 h-1.5 rounded-full bg-indigo-600 flex-shrink-0" />}
                         {n.title}
                       </span>
-                      <span className="text-[10px] text-slate-400">{n.time}</span>
+                      <span className="text-[10px] text-slate-400 whitespace-nowrap">{n.time}</span>
                     </div>
                     <p className="text-xs text-slate-500 mt-1">{n.desc}</p>
-                  </div>
+                  </button>
                 ))}
               </div>
             </div>
@@ -137,7 +200,7 @@ export const DashboardHeader: React.FC<DashboardHeaderProps> = ({ onMobileMenuTo
         </div>
 
         {/* User Profile Pill */}
-        <div className="relative">
+        <div className="relative z-50">
           <button
             onClick={() => {
               setShowProfileMenu(!showProfileMenu);

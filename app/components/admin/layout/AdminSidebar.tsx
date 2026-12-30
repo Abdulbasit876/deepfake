@@ -7,9 +7,6 @@ import {
   LayoutDashboard,
   Users,
   Layers,
-  Repeat,
-  CreditCard,
-  Activity,
   Settings,
   ChevronLeft,
   ChevronRight,
@@ -30,9 +27,6 @@ const ICONS = {
   dashboard: LayoutDashboard,
   users: Users,
   plans: Layers,
-  subscriptions: Repeat,
-  payments: CreditCard,
-  usage: Activity,
   settings: Settings,
 } as const;
 

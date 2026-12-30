@@ -331,8 +331,8 @@ export function createInitialDemoState(): AdminDemoState {
         initials: DEMO_ADMIN_CREDENTIALS.initials,
       },
       platform: {
-        name: 'DeepScan — AI Deepfake Detection System',
-        supportEmail: 'support@deepscan.com',
+        name: 'DocuScan — AI Deepfake Detection System',
+        supportEmail: 'support@docuscan.com',
         defaultCurrency: 'USD',
         environmentLabel: 'Frontend Demo Mode (No Backend Connected)',
       },

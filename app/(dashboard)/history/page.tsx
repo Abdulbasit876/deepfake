@@ -27,6 +27,8 @@ function HistoryContent() {
   const searchParams = useSearchParams();
   const initialSearch = searchParams.get('search') || '';
 
+  const ITEMS_PER_PAGE = 5;
+
   const [searchTerm, setSearchTerm] = useState(initialSearch);
   const [selectedType, setSelectedType] = useState<string>('All');
   const [showFilterDropdown, setShowFilterDropdown] = useState(false);
@@ -42,6 +44,12 @@ function HistoryContent() {
     return matchesSearch && matchesType;
   });
 
+  const totalPages = Math.max(1, Math.ceil(filteredScans.length / ITEMS_PER_PAGE));
+  const safeCurrentPage = Math.min(currentPage, totalPages);
+  const startIndex = (safeCurrentPage - 1) * ITEMS_PER_PAGE;
+  const paginatedScans = filteredScans.slice(startIndex, startIndex + ITEMS_PER_PAGE);
+  const pageNumbers = Array.from({ length: totalPages }, (_, i) => i + 1);
+
   const handleDownload = (scan: ScanItem, e: React.MouseEvent) => {
     e.stopPropagation();
     setDownloadNotice(`Downloading forensic report for ${scan.fileName}...`);
@@ -51,13 +59,13 @@ function HistoryContent() {
   const navigateToResult = (scan: ScanItem) => {
     const typeLower = scan.fileType.toLowerCase();
     if (typeLower === 'image') {
-      router.push(`/results/image?file=${encodeURIComponent(scan.fileName)}`);
+      router.push(`/results/image?file=${encodeURIComponent(scan.fileName)}&from=history`);
     } else if (typeLower === 'video') {
-      router.push(`/results/video?file=${encodeURIComponent(scan.fileName)}`);
+      router.push(`/results/video?file=${encodeURIComponent(scan.fileName)}&from=history`);
     } else if (typeLower === 'audio') {
-      router.push(`/results/audio?file=${encodeURIComponent(scan.fileName)}`);
+      router.push(`/results/audio?file=${encodeURIComponent(scan.fileName)}&from=history`);
     } else {
-      router.push(`/results/document?type=${typeLower}&file=${encodeURIComponent(scan.fileName)}`);
+      router.push(`/results/document?type=${typeLower}&file=${encodeURIComponent(scan.fileName)}&from=history`);
     }
   };
 
@@ -99,7 +107,10 @@ function HistoryContent() {
             <input
               type="text"
               value={searchTerm}
-              onChange={(e) => setSearchTerm(e.target.value)}
+              onChange={(e) => {
+                setSearchTerm(e.target.value);
+                setCurrentPage(1);
+              }}
               placeholder="Filter file name..."
               className="pl-9 pr-3 py-2 text-xs sm:text-sm bg-white border border-slate-200/90 rounded-full focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500 shadow-sm text-slate-700"
             />
@@ -122,6 +133,7 @@ function HistoryContent() {
                     key={t}
                     onClick={() => {
                       setSelectedType(t);
+                      setCurrentPage(1);
                       setShowFilterDropdown(false);
                     }}
                     className={`w-full text-left px-3 py-2 rounded-xl transition-colors ${
@@ -160,8 +172,8 @@ function HistoryContent() {
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
-              {filteredScans.length > 0 ? (
-                filteredScans.map((scan) => {
+              {paginatedScans.length > 0 ? (
+                paginatedScans.map((scan) => {
                   return (
                     <tr
                       key={scan.id}
@@ -238,35 +250,49 @@ function HistoryContent() {
           </table>
         </div>
 
-        {/* Pagination at bottom (From reference image: < 1 2 3 >) */}
-        <div className="py-4 px-6 border-t border-slate-100 flex items-center justify-center gap-2">
-          <button
-            onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
-            className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors"
-          >
-            <ChevronLeft className="w-4 h-4" />
-          </button>
+        {/* Pagination */}
+        <div className="py-4 px-6 border-t border-slate-100 flex flex-col sm:flex-row items-center justify-between gap-3">
+          <span className="text-xs text-slate-500">
+            Showing {filteredScans.length === 0 ? 0 : startIndex + 1}–
+            {Math.min(startIndex + ITEMS_PER_PAGE, filteredScans.length)} of {filteredScans.length} scans
+          </span>
 
-          {[1, 2, 3].map((page) => (
+          <div className="flex items-center gap-2">
             <button
-              key={page}
-              onClick={() => setCurrentPage(page)}
-              className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
-                currentPage === page
-                  ? 'bg-indigo-600 text-white shadow-sm'
-                  : 'text-slate-600 hover:bg-slate-100'
-              }`}
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.max(1, p - 1))}
+              disabled={safeCurrentPage <= 1}
+              className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Previous page"
             >
-              {page}
+              <ChevronLeft className="w-4 h-4" />
             </button>
-          ))}
 
-          <button
-            onClick={() => setCurrentPage((p) => Math.min(3, p + 1))}
-            className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 transition-colors"
-          >
-            <ChevronRight className="w-4 h-4" />
-          </button>
+            {pageNumbers.map((page) => (
+              <button
+                type="button"
+                key={page}
+                onClick={() => setCurrentPage(page)}
+                className={`w-8 h-8 rounded-lg text-xs font-bold transition-all ${
+                  safeCurrentPage === page
+                    ? 'bg-indigo-600 text-white shadow-sm'
+                    : 'text-slate-600 hover:bg-slate-100'
+                }`}
+              >
+                {page}
+              </button>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => setCurrentPage((p) => Math.min(totalPages, p + 1))}
+              disabled={safeCurrentPage >= totalPages}
+              className="w-8 h-8 rounded-lg border border-slate-200 flex items-center justify-center text-slate-500 hover:bg-slate-50 disabled:opacity-40 disabled:cursor-not-allowed transition-colors"
+              aria-label="Next page"
+            >
+              <ChevronRight className="w-4 h-4" />
+            </button>
+          </div>
         </div>
       </div>
     </div>

@@ -3,7 +3,7 @@
 import React, { useEffect, useState } from 'react';
 import { CheckCircle2, Eye, Pencil } from 'lucide-react';
 import { formatCurrency } from '@/lib/admin/constants';
-import { PlanConfig, PlanPermissions, PlanStatus } from '@/lib/admin/types';
+import { PlanConfig, PlanPermissions } from '@/lib/admin/types';
 import { Modal } from '../shared/Modal';
 
 interface PlanEditModalProps {
@@ -25,11 +25,9 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
   const [name, setName] = useState('');
   const [tagline, setTagline] = useState('');
   const [monthlyPrice, setMonthlyPrice] = useState('0');
-  const [yearlyPrice, setYearlyPrice] = useState('0');
   const [quota, setQuota] = useState('10');
   const [maxFileSizeMB, setMaxFileSizeMB] = useState('25');
   const [retentionDays, setRetentionDays] = useState('14');
-  const [status, setStatus] = useState<PlanStatus>('Active');
   const [permissions, setPermissions] = useState<PlanPermissions>({
     imageDetection: true,
     videoDetection: true,
@@ -46,11 +44,9 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
     setName(plan.name);
     setTagline(plan.tagline);
     setMonthlyPrice(String(plan.monthlyPrice));
-    setYearlyPrice(plan.yearlyPrice !== undefined ? String(plan.yearlyPrice) : '');
     setQuota(String(plan.monthlyDetectionQuota));
     setMaxFileSizeMB(String(plan.maxFileSizeMB));
     setRetentionDays(String(plan.historyRetentionDays));
-    setStatus(plan.status);
     setPermissions({ ...plan.permissions });
   }, [plan]);
 
@@ -58,7 +54,6 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
 
   const handleSave = () => {
     const parsedMonthly = Number(monthlyPrice);
-    const parsedYearly = yearlyPrice.trim() === '' ? undefined : Number(yearlyPrice);
     const parsedQuota = Number(quota);
     const parsedSize = Number(maxFileSizeMB);
     const parsedRetention = Number(retentionDays);
@@ -69,10 +64,6 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
     }
     if (Number.isNaN(parsedMonthly) || parsedMonthly < 0) {
       setError('Monthly price must be 0 or greater.');
-      return;
-    }
-    if (parsedYearly !== undefined && (Number.isNaN(parsedYearly) || parsedYearly < 0)) {
-      setError('Yearly price must be 0 or greater.');
       return;
     }
     if (Number.isNaN(parsedQuota) || parsedQuota < 1) {
@@ -94,12 +85,12 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
       name: name.trim(),
       tagline: tagline.trim(),
       monthlyPrice: parsedMonthly,
-      yearlyPrice: parsedYearly,
+      yearlyPrice: plan.yearlyPrice,
       currency: plan.currency,
       monthlyDetectionQuota: Math.round(parsedQuota),
       maxFileSizeMB: Math.round(parsedSize),
       historyRetentionDays: Math.round(parsedRetention),
-      status,
+      status: 'Active',
       permissions,
     });
     onClose();
@@ -109,8 +100,8 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
     <Modal
       open={Boolean(plan)}
       onClose={onClose}
-      title={`Edit ${plan.id} Plan Configuration`}
-      subtitle="Changes update the centralized frontend demo store only."
+      title={`Edit ${plan.id} Plan`}
+      subtitle="Update monthly price, scan limits, and feature access."
       size="lg"
       footer={
         <>
@@ -126,7 +117,7 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
             onClick={handleSave}
             className="px-6 py-2 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] shadow-md shadow-indigo-500/20 hover:opacity-95 transition-all"
           >
-            Save Changes (Demo)
+            Save Changes
           </button>
         </>
       }
@@ -161,28 +152,14 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
 
       {tab === 'edit' ? (
         <div className="space-y-5">
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Plan Name</label>
-              <input
-                type="text"
-                value={name}
-                onChange={(e) => setName(e.target.value)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-            </div>
-
-            <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Plan Status</label>
-              <select
-                value={status}
-                onChange={(e) => setStatus(e.target.value as PlanStatus)}
-                className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              >
-                <option value="Active">Active</option>
-                <option value="Inactive">Inactive</option>
-              </select>
-            </div>
+          <div>
+            <label className="block text-xs font-bold text-slate-700 mb-1.5">Plan Name</label>
+            <input
+              type="text"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              className="w-full px-3.5 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+            />
           </div>
 
           <div>
@@ -207,18 +184,7 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
               />
             </div>
             <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">Yearly (opt. $)</label>
-              <input
-                type="number"
-                min={0}
-                value={yearlyPrice}
-                onChange={(e) => setYearlyPrice(e.target.value)}
-                placeholder="Optional"
-                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-              />
-            </div>
-            <div>
-              <label className="block text-[11px] font-bold text-slate-700 mb-1">Quota / mo</label>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Scans / mo</label>
               <input
                 type="number"
                 min={1}
@@ -237,24 +203,21 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
                 className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
               />
             </div>
-          </div>
-
-          <div className="max-w-[200px]">
-            <label className="block text-[11px] font-bold text-slate-700 mb-1">
-              History Retention (days)
-            </label>
-            <input
-              type="number"
-              min={1}
-              value={retentionDays}
-              onChange={(e) => setRetentionDays(e.target.value)}
-              className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
-            />
+            <div>
+              <label className="block text-[11px] font-bold text-slate-700 mb-1">Retention (days)</label>
+              <input
+                type="number"
+                min={1}
+                value={retentionDays}
+                onChange={(e) => setRetentionDays(e.target.value)}
+                className="w-full px-3 py-2 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
+              />
+            </div>
           </div>
 
           <div>
             <h4 className="text-xs font-bold text-slate-700 uppercase tracking-wider mb-2.5">
-              Feature Permissions
+              Allowed Features
             </h4>
             <div className="space-y-2">
               {PERMISSION_LABELS.map((item) => (
@@ -285,28 +248,18 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
       ) : (
         <div className="bg-slate-50 rounded-3xl p-6 border border-slate-200/80">
           <div className="bg-white rounded-3xl p-6 border-2 border-indigo-200 shadow-subtle space-y-4">
-            <div className="flex items-center justify-between">
-              <span className="px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
-                {plan.id}
-              </span>
-              <span className="text-xs font-bold text-slate-500">{status}</span>
-            </div>
+            <span className="inline-flex px-3 py-1 rounded-full text-xs font-bold bg-indigo-50 text-indigo-700 border border-indigo-200">
+              {plan.id}
+            </span>
             <div>
               <h4 className="text-xl font-extrabold text-slate-900">{name || plan.name}</h4>
               <p className="text-xs text-slate-500 mt-1">{tagline}</p>
             </div>
-            <div className="pb-4 border-b border-slate-100">
-              <div className="flex items-baseline gap-1.5">
-                <span className="text-3xl font-extrabold text-slate-900">
-                  {formatCurrency(Number(monthlyPrice) || 0, plan.currency)}
-                </span>
-                <span className="text-xs text-slate-500">/ month</span>
-              </div>
-              {yearlyPrice.trim() !== '' && (
-                <p className="text-xs text-indigo-600 font-semibold mt-1">
-                  Yearly: {formatCurrency(Number(yearlyPrice) || 0, plan.currency)} / year
-                </p>
-              )}
+            <div className="pb-4 border-b border-slate-100 flex items-baseline gap-1.5">
+              <span className="text-3xl font-extrabold text-slate-900">
+                {formatCurrency(Number(monthlyPrice) || 0, plan.currency)}
+              </span>
+              <span className="text-xs text-slate-500">/ month</span>
             </div>
             <ul className="space-y-2 text-xs text-slate-600">
               <li className="flex items-center gap-2">
@@ -334,4 +287,3 @@ export const PlanEditModal: React.FC<PlanEditModalProps> = ({ plan, onClose, onS
     </Modal>
   );
 };
-

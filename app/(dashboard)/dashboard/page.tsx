@@ -279,7 +279,7 @@ export default function DashboardOverviewPage() {
             </Link>
 
             <Link
-              href="/reports"
+              href="/history"
               className="w-full flex items-center justify-between p-3.5 rounded-2xl bg-slate-50 hover:bg-slate-100/80 border border-slate-200/80 text-slate-700 transition-all group"
             >
               <div className="flex items-center gap-3">
@@ -325,7 +325,7 @@ export default function DashboardOverviewPage() {
             {mockScans.slice(0, 3).map((scan) => (
               <div
                 key={scan.id}
-                onClick={() => router.push(`/results/${scan.fileType.toLowerCase() === 'word' ? 'document' : scan.fileType.toLowerCase()}`)}
+                onClick={() => router.push(`/results/${scan.fileType.toLowerCase() === 'word' ? 'document' : scan.fileType.toLowerCase()}?file=${encodeURIComponent(scan.fileName)}&from=history`)}
                 className="flex items-center justify-between p-3 rounded-2xl border border-slate-100 hover:border-indigo-200 hover:bg-indigo-50/30 transition-all cursor-pointer"
               >
                 <div className="flex items-center gap-3">

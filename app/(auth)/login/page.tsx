@@ -59,7 +59,7 @@ export default function LoginPage() {
               <div className="w-10 h-10 rounded-xl bg-gradient-to-tr from-[#3b82f6] to-[#6366f1] flex items-center justify-center shadow-lg shadow-indigo-500/30">
                 <ShieldCheck className="w-6 h-6 text-white stroke-[2.2]" />
               </div>
-              <span className="text-xl font-extrabold tracking-tight">DeepScan</span>
+              <span className="text-xl font-extrabold tracking-tight">DocuScan</span>
             </div>
             <p className="text-xs text-indigo-200 mt-2">
               Smarter Detection.<br />A More Trustworthy Internet.
@@ -73,7 +73,7 @@ export default function LoginPage() {
               <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-cyan-400 to-indigo-600 flex items-center justify-center mb-2 shadow-md">
                 <ShieldCheck className="w-8 h-8 text-white" />
               </div>
-              <div className="text-[11px] font-bold text-cyan-200">DeepScan Guard</div>
+              <div className="text-[11px] font-bold text-cyan-200">DocuScan Guard</div>
               <div className="text-[9px] text-indigo-300">Active Security Mode</div>
               {/* Floating micro badges */}
               <div className="absolute -left-3 -top-2 bg-indigo-600 text-[9px] px-2 py-0.5 rounded-full text-white font-semibold shadow">

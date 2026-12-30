@@ -14,7 +14,6 @@ import {
 import {
   ACCOUNT_STATUS_STYLES,
   PLAN_BADGE_STYLES,
-  SUBSCRIPTION_STATUS_STYLES,
   formatShortDate,
 } from '@/lib/admin/constants';
 import { userService } from '@/lib/admin/services';
@@ -26,7 +25,9 @@ import { ConfirmModal } from '@/components/admin/shared/ConfirmModal';
 import { Toast } from '@/components/admin/shared/Toast';
 import { UserDetailModal } from '@/components/admin/users/UserDetailModal';
 
-type SortKey = 'name' | 'registeredAt' | 'totalDetections' | 'planId';
+type SortKey = 'name' | 'registeredAt' | 'monthlyDetections' | 'planId';
+
+const PAGE_SIZE = 8;
 
 export default function AdminUsersPage() {
   const { state, hydrated } = useAdminState();
@@ -46,9 +47,6 @@ export default function AdminUsersPage() {
   } | null>(null);
   const [toast, setToast] = useState<string | null>(null);
 
-  const pageSize = state.settings.interface.defaultPageSize || 8;
-  const compact = state.settings.interface.compactTables;
-
   const filteredUsers = useMemo(() => {
     const q = search.trim().toLowerCase();
     const list = state.users.filter((u) => {
@@ -61,8 +59,8 @@ export default function AdminUsersPage() {
 
     list.sort((a, b) => {
       let cmp = 0;
-      if (sortKey === 'totalDetections') {
-        cmp = a.totalDetections - b.totalDetections;
+      if (sortKey === 'monthlyDetections') {
+        cmp = a.monthlyDetections - b.monthlyDetections;
       } else {
         cmp = a[sortKey].localeCompare(b[sortKey]);
       }
@@ -72,9 +70,9 @@ export default function AdminUsersPage() {
     return list;
   }, [state.users, search, planFilter, statusFilter, sortKey, sortDir]);
 
-  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / pageSize));
+  const totalPages = Math.max(1, Math.ceil(filteredUsers.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
-  const pageUsers = filteredUsers.slice((safePage - 1) * pageSize, safePage * pageSize);
+  const pageUsers = filteredUsers.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE);
 
   const selectedUser = selectedUserId
     ? state.users.find((u) => u.id === selectedUserId) ?? null
@@ -93,13 +91,13 @@ export default function AdminUsersPage() {
     if (!confirmAction) return;
     if (confirmAction.type === 'suspend') {
       userService.updateAccountStatus(confirmAction.user.id, 'Suspended');
-      setToast(`${confirmAction.user.name} suspended in demo state.`);
+      setToast(`${confirmAction.user.name} blocked in demo state.`);
     } else if (confirmAction.type === 'reactivate') {
       userService.updateAccountStatus(confirmAction.user.id, 'Active');
-      setToast(`${confirmAction.user.name} reactivated in demo state.`);
+      setToast(`${confirmAction.user.name} activated in demo state.`);
     } else if (confirmAction.type === 'plan' && confirmAction.targetPlan) {
       userService.assignPlan(confirmAction.user.id, confirmAction.targetPlan);
-      setToast(`${confirmAction.user.name} assigned to ${confirmAction.targetPlan} plan (demo).`);
+      setToast(`${confirmAction.user.name} assigned to ${confirmAction.targetPlan} plan.`);
     }
   };
 
@@ -109,22 +107,25 @@ export default function AdminUsersPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">
-            Users Management
+            Users
           </h2>
           <p className="text-xs sm:text-sm text-slate-500 mt-1">
-            Inspect user profiles, filter by plan or status, and test demo account actions.
+            View registered users, switch Free/Pro plans, or block/activate accounts.
           </p>
         </div>
 
         <div className="inline-flex items-center gap-2.5 px-4 py-2 rounded-2xl bg-white border border-slate-200/80 shadow-subtle">
           <UsersIcon className="w-4 h-4 text-indigo-600" />
           <span className="text-xs font-bold text-slate-800">
-            Total Registered: {state.users.length}
+            Total: {state.users.length}
           </span>
         </div>
       </div>
 
-      <DemoBanner visible={hydrated && state.settings.interface.showDemoBanner} />
+      <DemoBanner
+        visible={hydrated}
+        message="User actions currently update local frontend demo data until the backend users API is connected."
+      />
 
       {/* Search & Filters */}
       <div className="bg-white rounded-3xl p-4 sm:p-5 border border-slate-200/80 shadow-subtle flex flex-col lg:flex-row lg:items-center gap-3">
@@ -137,7 +138,7 @@ export default function AdminUsersPage() {
               setSearch(e.target.value);
               setPage(1);
             }}
-            placeholder="Search by user name or email..."
+            placeholder="Search by name or email..."
             className="w-full pl-10 pr-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-xl focus:bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500/20 focus:border-indigo-500"
           />
         </div>
@@ -168,19 +169,7 @@ export default function AdminUsersPage() {
           >
             <option value="ALL">All Statuses</option>
             <option value="Active">Active</option>
-            <option value="Suspended">Suspended</option>
-          </select>
-
-          <select
-            value={sortKey}
-            onChange={(e) => setSortKey(e.target.value as SortKey)}
-            className="px-3.5 py-2.5 text-xs sm:text-sm font-semibold text-slate-700 bg-slate-50 border border-slate-200 rounded-xl focus:outline-none focus:ring-2 focus:ring-indigo-500/20"
-            aria-label="Sort users"
-          >
-            <option value="registeredAt">Sort: Registered Date</option>
-            <option value="name">Sort: Name</option>
-            <option value="totalDetections">Sort: Detections</option>
-            <option value="planId">Sort: Plan</option>
+            <option value="Suspended">Blocked</option>
           </select>
         </div>
       </div>
@@ -207,119 +196,119 @@ export default function AdminUsersPage() {
                     onClick={() => toggleSort('registeredAt')}
                     className="inline-flex items-center gap-1 hover:text-indigo-600"
                   >
-                    Registered <ArrowUpDown className="w-3 h-3" />
+                    Joined <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
                 <th className="py-3.5 px-4">Plan</th>
-                <th className="py-3.5 px-4">Subscription</th>
                 <th className="py-3.5 px-4">
                   <button
                     type="button"
-                    onClick={() => toggleSort('totalDetections')}
+                    onClick={() => toggleSort('monthlyDetections')}
                     className="inline-flex items-center gap-1 hover:text-indigo-600"
                   >
-                    Detections <ArrowUpDown className="w-3 h-3" />
+                    Monthly Scans <ArrowUpDown className="w-3 h-3" />
                   </button>
                 </th>
-                <th className="py-3.5 px-4">Account</th>
+                <th className="py-3.5 px-4">Status</th>
                 <th className="py-3.5 px-5 text-right">Actions</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-100 text-xs sm:text-sm">
               {pageUsers.length === 0 ? (
                 <tr>
-                  <td colSpan={8} className="py-12 text-center text-slate-400 text-xs">
-                    No demo users match the current search or filters.
+                  <td colSpan={7} className="py-12 text-center text-slate-400 text-xs">
+                    No users match the current search or filters.
                   </td>
                 </tr>
               ) : (
-                pageUsers.map((user) => (
-                  <tr
-                    key={user.id}
-                    className="hover:bg-indigo-50/30 transition-colors"
-                  >
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-5`}>
-                      <div className="flex items-center gap-2.5">
-                        <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#3b82f6] to-[#4f46e5] text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
-                          {user.initials}
+                pageUsers.map((user) => {
+                  const quota =
+                    state.plans.find((p) => p.id === user.planId)?.monthlyDetectionQuota ??
+                    (user.planId === 'FREE' ? 10 : 250);
+
+                  return (
+                    <tr
+                      key={user.id}
+                      className="hover:bg-indigo-50/30 transition-colors"
+                    >
+                      <td className="py-3.5 px-5">
+                        <div className="flex items-center gap-2.5">
+                          <div className="w-8 h-8 rounded-full bg-gradient-to-tr from-[#3b82f6] to-[#4f46e5] text-white text-[11px] font-bold flex items-center justify-center flex-shrink-0">
+                            {user.initials}
+                          </div>
+                          <span className="font-bold text-slate-800 whitespace-nowrap">
+                            {user.name}
+                          </span>
                         </div>
-                        <span className="font-bold text-slate-800 whitespace-nowrap">
-                          {user.name}
-                        </span>
-                      </div>
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-4 text-slate-500 text-xs whitespace-nowrap`}>
-                      {user.email}
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-4 text-slate-500 text-xs whitespace-nowrap`}>
-                      {formatShortDate(user.registeredAt)}
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-4`}>
-                      <StatusBadge className={PLAN_BADGE_STYLES[user.planId]}>
-                        {user.planId}
-                      </StatusBadge>
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-4`}>
-                      <StatusBadge className={SUBSCRIPTION_STATUS_STYLES[user.subscriptionStatus]}>
-                        {user.subscriptionStatus}
-                      </StatusBadge>
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-4 font-bold text-slate-700`}>
-                      {user.totalDetections}
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-4`}>
-                      <StatusBadge className={ACCOUNT_STATUS_STYLES[user.accountStatus]}>
-                        {user.accountStatus === 'Active' ? (
-                          <CheckCircle2 className="w-3 h-3" />
-                        ) : (
-                          <ShieldAlert className="w-3 h-3" />
-                        )}
-                        {user.accountStatus}
-                      </StatusBadge>
-                    </td>
-                    <td className={`${compact ? 'py-2.5' : 'py-3.5'} px-5 text-right`}>
-                      <div className="inline-flex items-center gap-1.5">
-                        <button
-                          type="button"
-                          onClick={() => setSelectedUserId(user.id)}
-                          className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
-                          title="View Details"
-                        >
-                          <Eye className="w-4 h-4" />
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmAction({
-                              type: 'plan',
-                              user,
-                              targetPlan: user.planId === 'FREE' ? 'PRO' : 'FREE',
-                            })
-                          }
-                          className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition-colors whitespace-nowrap"
-                        >
-                          → {user.planId === 'FREE' ? 'PRO' : 'FREE'}
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() =>
-                            setConfirmAction({
-                              type: user.accountStatus === 'Active' ? 'suspend' : 'reactivate',
-                              user,
-                            })
-                          }
-                          className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
-                            user.accountStatus === 'Active'
-                              ? 'text-rose-600 bg-rose-50 hover:bg-rose-100 border-rose-200/80'
-                              : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200/80'
-                          }`}
-                        >
-                          {user.accountStatus === 'Active' ? 'Suspend' : 'Activate'}
-                        </button>
-                      </div>
-                    </td>
-                  </tr>
-                ))
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-500 text-xs whitespace-nowrap">
+                        {user.email}
+                      </td>
+                      <td className="py-3.5 px-4 text-slate-500 text-xs whitespace-nowrap">
+                        {formatShortDate(user.registeredAt)}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <StatusBadge className={PLAN_BADGE_STYLES[user.planId]}>
+                          {user.planId}
+                        </StatusBadge>
+                      </td>
+                      <td className="py-3.5 px-4 font-semibold text-slate-700 whitespace-nowrap">
+                        {user.monthlyDetections} / {quota}
+                      </td>
+                      <td className="py-3.5 px-4">
+                        <StatusBadge className={ACCOUNT_STATUS_STYLES[user.accountStatus]}>
+                          {user.accountStatus === 'Active' ? (
+                            <CheckCircle2 className="w-3 h-3" />
+                          ) : (
+                            <ShieldAlert className="w-3 h-3" />
+                          )}
+                          {user.accountStatus === 'Active' ? 'Active' : 'Blocked'}
+                        </StatusBadge>
+                      </td>
+                      <td className="py-3.5 px-5 text-right">
+                        <div className="inline-flex items-center gap-1.5">
+                          <button
+                            type="button"
+                            onClick={() => setSelectedUserId(user.id)}
+                            className="p-1.5 rounded-lg text-slate-500 hover:text-indigo-600 hover:bg-indigo-50 transition-colors"
+                            title="View Details"
+                          >
+                            <Eye className="w-4 h-4" />
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmAction({
+                                type: 'plan',
+                                user,
+                                targetPlan: user.planId === 'FREE' ? 'PRO' : 'FREE',
+                              })
+                            }
+                            className="px-2.5 py-1 rounded-lg text-[11px] font-bold text-indigo-700 bg-indigo-50 hover:bg-indigo-100 border border-indigo-200/80 transition-colors whitespace-nowrap"
+                          >
+                            → {user.planId === 'FREE' ? 'PRO' : 'FREE'}
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() =>
+                              setConfirmAction({
+                                type: user.accountStatus === 'Active' ? 'suspend' : 'reactivate',
+                                user,
+                              })
+                            }
+                            className={`px-2.5 py-1 rounded-lg text-[11px] font-bold border transition-colors whitespace-nowrap ${
+                              user.accountStatus === 'Active'
+                                ? 'text-rose-600 bg-rose-50 hover:bg-rose-100 border-rose-200/80'
+                                : 'text-emerald-700 bg-emerald-50 hover:bg-emerald-100 border-emerald-200/80'
+                            }`}
+                          >
+                            {user.accountStatus === 'Active' ? 'Block' : 'Activate'}
+                          </button>
+                        </div>
+                      </td>
+                    </tr>
+                  );
+                })
               )}
             </tbody>
           </table>
@@ -328,8 +317,8 @@ export default function AdminUsersPage() {
         {/* Pagination */}
         <div className="py-3.5 px-5 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-500">
           <span>
-            Showing {filteredUsers.length === 0 ? 0 : (safePage - 1) * pageSize + 1}–
-            {Math.min(safePage * pageSize, filteredUsers.length)} of {filteredUsers.length} users
+            Showing {filteredUsers.length === 0 ? 0 : (safePage - 1) * PAGE_SIZE + 1}–
+            {Math.min(safePage * PAGE_SIZE, filteredUsers.length)} of {filteredUsers.length} users
           </span>
           <div className="flex items-center gap-1.5">
             <button
@@ -360,16 +349,6 @@ export default function AdminUsersPage() {
       {/* User Details Modal */}
       <UserDetailModal
         user={selectedUser}
-        subscription={
-          selectedUser
-            ? state.subscriptions.find((s) => s.userId === selectedUser.id)
-            : undefined
-        }
-        payments={
-          selectedUser
-            ? state.payments.filter((p) => p.userId === selectedUser.id)
-            : []
-        }
         plan={
           selectedUser
             ? state.plans.find((p) => p.id === selectedUser.planId)
@@ -395,23 +374,23 @@ export default function AdminUsersPage() {
         variant={confirmAction?.type === 'suspend' ? 'danger' : 'primary'}
         title={
           confirmAction?.type === 'suspend'
-            ? 'Suspend Demo Account?'
+            ? 'Block User Account?'
             : confirmAction?.type === 'reactivate'
-            ? 'Reactivate Demo Account?'
+            ? 'Activate User Account?'
             : `Assign ${confirmAction?.targetPlan} Plan?`
         }
         description={
           confirmAction?.type === 'suspend'
-            ? `This will mark ${confirmAction.user.name} as Suspended in your local demo store.`
+            ? `This marks ${confirmAction.user.name} as blocked in demo state.`
             : confirmAction?.type === 'reactivate'
-            ? `This will restore ${confirmAction?.user.name} to Active status in your local demo store.`
-            : `Switch ${confirmAction?.user.name} from ${confirmAction?.user.planId} to ${confirmAction?.targetPlan} in demo mode.`
+            ? `This restores ${confirmAction?.user.name} to Active status in demo state.`
+            : `Switch ${confirmAction?.user.name} from ${confirmAction?.user.planId} to ${confirmAction?.targetPlan} in demo state.`
         }
         confirmLabel={
           confirmAction?.type === 'suspend'
-            ? 'Suspend'
+            ? 'Block'
             : confirmAction?.type === 'reactivate'
-            ? 'Reactivate'
+            ? 'Activate'
             : 'Update Plan'
         }
       />
@@ -420,4 +399,3 @@ export default function AdminUsersPage() {
     </div>
   );
 }
-

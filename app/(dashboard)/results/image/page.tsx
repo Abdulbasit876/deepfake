@@ -219,10 +219,10 @@ function ImageResultContent() {
 
             {/* View Full Report Button (From reference) */}
             <Link
-              href="/reports"
+              href="/history"
               className="w-full py-3.5 px-4 rounded-full text-xs sm:text-sm font-bold text-white bg-gradient-to-r from-[#4f46e5] to-[#7c3aed] shadow-md shadow-indigo-500/25 hover:shadow-indigo-500/40 hover:opacity-95 transition-all flex items-center justify-center gap-2 mt-4"
             >
-              View Full Report <ArrowRight className="w-4 h-4" />
+              View Scan History <ArrowRight className="w-4 h-4" />
             </Link>
           </div>
 

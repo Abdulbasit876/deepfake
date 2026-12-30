@@ -41,7 +41,7 @@ export const Logo: React.FC<LogoProps> = ({
       </div>
       {showText && (
         <span className={`${textSizes[size]} text-slate-900 font-extrabold flex items-center`}>
-          Deep<span className="text-indigo-600">Scan</span>
+          Docu<span className="text-indigo-600">Scan</span>
         </span>
       )}
     </div>

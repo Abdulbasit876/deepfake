@@ -21,9 +21,9 @@ import { Navbar } from '../components/layout/Navbar';
 import { Footer } from '../components/layout/Footer';
 
 export const metadata: Metadata = {
-  title: 'About — DeepScan AI Detection',
+  title: 'About — DocuScan AI Detection',
   description:
-    'Learn about DeepScan, our mission, supported detection capabilities, approach to confidence scores, and privacy-conscious handling.',
+    'Learn about DocuScan, our mission, supported detection capabilities, approach to confidence scores, and privacy-conscious handling.',
 };
 
 export default function AboutPage() {
@@ -62,7 +62,7 @@ export default function AboutPage() {
     {
       step: '01',
       title: 'Format Routing',
-      text: 'When you pick or drop a file, DeepScan checks its file extension and size (up to 100 MB in the current upload interface) and routes it to the matching analysis view.',
+      text: 'When you pick or drop a file, DocuScan checks its file extension and size (up to 100 MB in the current upload interface) and routes it to the matching analysis view.',
     },
     {
       step: '02',
@@ -96,7 +96,7 @@ export default function AboutPage() {
               </span>
             </h1>
             <p className="text-base sm:text-lg text-slate-600 mt-4 leading-relaxed max-w-2xl mx-auto">
-              DeepScan is a university Final Year Project designed as a unified workspace for inspecting digital media and documents for signs of AI generation or manipulation.
+              DocuScan is a university Final Year Project designed as a unified workspace for inspecting digital media and documents for signs of AI generation or manipulation.
             </p>
           </div>
         </section>
@@ -110,7 +110,7 @@ export default function AboutPage() {
               </div>
               <h2 className="text-xl font-bold text-slate-900">About Our Platform</h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                DeepScan brings multi-format AI detection into a single web application. Rather than focusing on just one media type, it provides dedicated inspection views for images, videos, audio clips, PDFs, and Word documents so users can examine suspicious files in one organized workflow.
+                DocuScan brings multi-format AI detection into a single web application. Rather than focusing on just one media type, it provides dedicated inspection views for images, videos, audio clips, PDFs, and Word documents so users can examine suspicious files in one organized workflow.
               </p>
             </div>
 
@@ -130,7 +130,7 @@ export default function AboutPage() {
               </div>
               <h2 className="text-xl font-bold text-slate-900">Why We Built This Platform</h2>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Modern generative tools make it increasingly difficult to tell authentic media apart from altered or synthetic files by eye or ear alone. We built DeepScan to explore how a straightforward interface can organize analysis results, scan history, and report summaries across everyday file formats.
+                Modern generative tools make it increasingly difficult to tell authentic media apart from altered or synthetic files by eye or ear alone. We built DocuScan to explore how a straightforward interface can organize analysis results, scan history, and report summaries across everyday file formats.
               </p>
             </div>
           </div>
@@ -144,7 +144,7 @@ export default function AboutPage() {
                 Our Detection Capabilities
               </h2>
               <p className="text-sm sm:text-base text-slate-500 mt-2">
-                Categories currently supported across the DeepScan upload and results workspace
+                Categories currently supported across the DocuScan upload and results workspace
               </p>
             </div>
 
@@ -223,7 +223,7 @@ export default function AboutPage() {
                 AI detection tools produce probabilistic predictions and confidence scores—not guaranteed proof. Even strong models can generate false positives (flagging genuine content) or false negatives (missing heavily edited or newly generated media).
               </p>
               <p className="text-sm text-slate-600 leading-relaxed">
-                Heavy compression, resizing, screenshots, paraphrasing, and mixed human-AI editing can all lower reliability. Results in DeepScan should always be reviewed carefully alongside original sources, context, and human judgment before drawing conclusions.
+                Heavy compression, resizing, screenshots, paraphrasing, and mixed human-AI editing can all lower reliability. Results in DocuScan should always be reviewed carefully alongside original sources, context, and human judgment before drawing conclusions.
               </p>
             </div>
 
@@ -248,7 +248,7 @@ export default function AboutPage() {
           <div className="absolute -right-20 -bottom-20 w-96 h-96 bg-indigo-500/10 rounded-full blur-3xl pointer-events-none" />
           <div className="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
             <h2 className="text-3xl sm:text-4xl font-extrabold tracking-tight">
-              Explore the DeepScan Workspace
+              Explore the DocuScan Workspace
             </h2>
             <p className="mt-3 text-indigo-200 text-base max-w-2xl mx-auto">
               Try a file upload or reach out if you have questions about the project, feedback, or collaboration.
